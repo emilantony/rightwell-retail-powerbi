@@ -1,127 +1,77 @@
-relationship a9ab5366-7040-4f6e-9cf4-da40fee641bd
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Dim Vendor'.OnboardedDate
-	toColumn: LocalDateTable_f8c274ef-013b-4507-8295-f38c9c30a7e4.Date
-
-relationship f64c29b8-02b3-4b95-ac1d-7ad134430abb
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Dim Product'.LaunchDate
-	toColumn: LocalDateTable_18390992-e1da-469a-a3e1-c51d2ef6d3e6.Date
-
-relationship a6f29263-688b-4011-ab83-53d5298f3929
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Dim Date'.Date
-	toColumn: LocalDateTable_2a19f8ae-974a-4fe6-a123-e3f27e816fc5.Date
-
-relationship e264169b-5a7f-4e70-87c1-630a8bc79808
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Dim Date'.WeekEnding
-	toColumn: LocalDateTable_02cb3d89-c882-4cb3-b3d9-74ccac7e99cd.Date
-
-relationship 395c4943-08f6-4949-a448-cbb1e0b5a3c8
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Goods Receipts'.ReceiptDate
-	toColumn: LocalDateTable_6759b1a0-c23c-4cb2-b517-d35e47220a06.Date
-
-relationship a193a5f3-f5a2-4fcb-9c06-150503aee5d3
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Goods Receipts'.PODate
-	toColumn: LocalDateTable_caac8c3f-7b8a-4a4a-a986-2265b584f855.Date
-
-relationship 5156e254-5cc9-4c74-a70d-fe6d974957d8
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Goods Receipts'.PromisedDate
-	toColumn: LocalDateTable_3dbe8e03-b9ee-43fa-84d4-6c3d96aba1c8.Date
-
-relationship 5e195301-0704-402d-9128-9455cfcbc17b
-	joinOnDateBehavior: datePartOnly
+relationship 393fab69-17f0-8b82-8987-e4c3de7b4b68
 	fromColumn: 'Fact PO Lines'.PODate
-	toColumn: LocalDateTable_51526507-5614-442f-b323-8fff7746cc61.Date
+	toColumn: 'Dim Date'.Date
 
-relationship c44d0479-f0b0-46b4-b4d3-3063155b10c1
-	joinOnDateBehavior: datePartOnly
+relationship 6197c8c2-f12b-2e58-abf5-c6bb07e30618
+	isActive: false
 	fromColumn: 'Fact PO Lines'.PromisedDate
-	toColumn: LocalDateTable_a3941974-4712-4677-9026-c87a787dbd1e.Date
+	toColumn: 'Dim Date'.Date
 
-relationship 0dfadd9d-8821-4a03-a694-4adbb2b926e2
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Sales'.Date
-	toColumn: LocalDateTable_a0bfc9fb-07a5-44c9-aef5-fa94c3a22141.Date
-
-relationship d103dca6-0290-4a49-be97-65a753fdefef
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Inventory Snapshot'.SnapshotDate
-	toColumn: LocalDateTable_8ca7d69e-e320-4b2a-846f-7ee901828cf0.Date
-
-relationship b7099f9b-02f1-4369-a8be-9e95d491855d
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Lab Tests'.SampleDate
-	toColumn: LocalDateTable_fc832767-79ec-40ca-aeb3-1ebbdcd766db.Date
-
-relationship 33e87d9f-79f4-4142-9054-fcd45da0689a
-	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Fact Lab Tests'.ResultDate
-	toColumn: LocalDateTable_178218cf-803f-4d94-ad33-17efd1406e9d.Date
-
-relationship AutoDetected_12f18043-0b70-4947-97a7-2bceeff8b436
-	fromColumn: 'Fact Goods Receipts'.VendorID
-	toColumn: 'Dim Vendor'.VendorID
-
-relationship AutoDetected_5e873e02-3009-4230-af5b-8f84b3db1b65
+relationship 5df4827c-e22c-9115-b9b7-7eb361607313
 	fromColumn: 'Fact PO Lines'.VendorID
 	toColumn: 'Dim Vendor'.VendorID
 
-relationship AutoDetected_93182ea8-dd8d-4b0a-b0c1-22918797bc2d
-	fromColumn: 'Fact Lab Tests'.VendorID
-	toColumn: 'Dim Vendor'.VendorID
-
-relationship AutoDetected_d938894d-f1f8-4a28-9ef5-88cfac741f06
-	fromColumn: 'Fact Goods Receipts'.SKU
-	toColumn: 'Dim Product'.SKU
-
-relationship AutoDetected_70b1600c-5768-4395-880e-cda646fec6aa
+relationship 7bb21a04-7bc6-045d-0b2d-523920e5cb31
 	fromColumn: 'Fact PO Lines'.SKU
 	toColumn: 'Dim Product'.SKU
 
-relationship AutoDetected_7622c08b-ecde-418a-9604-141847cbc877
-	fromColumn: 'Fact Sales'.SKU
-	toColumn: 'Dim Product'.SKU
-
-relationship AutoDetected_2116be5d-b641-4563-822a-0230865ec856
-	fromColumn: 'Fact Inventory Snapshot'.SKU
-	toColumn: 'Dim Product'.SKU
-
-relationship AutoDetected_8beadee1-5ea6-4877-bc57-41e83792c5b9
-	fromColumn: 'Fact Lab Tests'.SKU
-	toColumn: 'Dim Product'.SKU
-
-relationship AutoDetected_38302c10-1d30-46ad-a276-313d021d12c2
-	fromColumn: 'Fact Goods Receipts'.WarehouseID
-	toColumn: 'Dim Warehouse'.WarehouseID
-
-relationship AutoDetected_3665ae7f-6f99-43f6-b96f-0aac22d495d7
+relationship e97fe437-d2b1-7053-ffb4-721419e1a2c9
 	fromColumn: 'Fact PO Lines'.WarehouseID
 	toColumn: 'Dim Warehouse'.WarehouseID
 
-relationship AutoDetected_6d6c0b11-0d75-462e-b724-32bcc95228f0
+relationship b0e30b64-580d-ec0b-f5b1-8abfbe3b4898
+	fromColumn: 'Fact Goods Receipts'.ReceiptDate
+	toColumn: 'Dim Date'.Date
+
+relationship f89fe83c-9800-0a2f-0a05-cf399be452c3
+	fromColumn: 'Fact Goods Receipts'.VendorID
+	toColumn: 'Dim Vendor'.VendorID
+
+relationship ec901d43-03e2-e7da-d3fe-550e2c4de301
+	fromColumn: 'Fact Goods Receipts'.SKU
+	toColumn: 'Dim Product'.SKU
+
+relationship e393e777-0982-aeb9-346e-ec55ae69f886
+	fromColumn: 'Fact Goods Receipts'.WarehouseID
+	toColumn: 'Dim Warehouse'.WarehouseID
+
+relationship ff7700ce-30eb-5a43-e9e2-85698226c9d3
+	fromColumn: 'Fact Sales'.Date
+	toColumn: 'Dim Date'.Date
+
+relationship 1c40044d-6495-f68a-ee6e-bfd461a758e7
+	fromColumn: 'Fact Sales'.SKU
+	toColumn: 'Dim Product'.SKU
+
+relationship 952edaee-dd28-e791-fbe4-9e8a8cdcc9b8
 	fromColumn: 'Fact Sales'.WarehouseID
 	toColumn: 'Dim Warehouse'.WarehouseID
 
-relationship AutoDetected_1c093018-14db-40bd-ad08-681546da2a47
+relationship 7da10a6b-58a2-3462-2e0c-9e10fa64471e
+	fromColumn: 'Fact Inventory Snapshot'.SnapshotDate
+	toColumn: 'Dim Date'.Date
+
+relationship 8b457325-e7fe-e7cc-416b-0c6ff2e78428
+	fromColumn: 'Fact Inventory Snapshot'.SKU
+	toColumn: 'Dim Product'.SKU
+
+relationship c918d289-2837-d079-baa2-597ebd97a4c8
 	fromColumn: 'Fact Inventory Snapshot'.WarehouseID
 	toColumn: 'Dim Warehouse'.WarehouseID
 
-relationship AutoDetected_c18205e5-7d48-460b-beaf-c11c69a1128f
+relationship 9d57fadd-5b7c-4619-15c4-8d34caf6f9c2
+	fromColumn: 'Fact Lab Tests'.ResultDate
+	toColumn: 'Dim Date'.Date
+
+relationship d0f7aac5-6ac2-54d4-1056-eca8088a82ee
+	fromColumn: 'Fact Lab Tests'.VendorID
+	toColumn: 'Dim Vendor'.VendorID
+
+relationship 99854a63-10cb-b0a0-5263-7ae28620a513
+	fromColumn: 'Fact Lab Tests'.SKU
+	toColumn: 'Dim Product'.SKU
+
+relationship 02791802-77c2-08ec-5378-b142e8d5e271
 	fromColumn: 'Fact Lab Tests'.LabID
 	toColumn: 'Dim Lab'.LabID
-
-relationship AutoDetected_04f78baf-7b51-48e0-ac85-83b421b5e8a9
-	isActive: false
-	fromColumn: 'Fact Lab Tests'.GRNID
-	toColumn: 'Fact Goods Receipts'.GRNID
-
-relationship AutoDetected_c73ff18b-5f74-44fe-8771-3de9ce8283d1
-	isActive: false
-	fromColumn: 'Fact Goods Receipts'.POLineID
-	toColumn: 'Fact PO Lines'.POLineID
 

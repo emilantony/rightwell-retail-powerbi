@@ -19,15 +19,13 @@ table 'Fact PO Lines'
 
 	column PODate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 7b8e5c49-8cbd-4c55-94b5-5e85af231db9
 		summarizeBy: none
 		sourceColumn: PODate
 
-		variation Variation
-			isDefault
-			relationship: 5e195301-0704-402d-9128-9455cfcbc17b
-			defaultHierarchy: LocalDateTable_51526507-5614-442f-b323-8fff7746cc61.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -40,36 +38,40 @@ table 'Fact PO Lines'
 		summarizeBy: none
 		sourceColumn: PromisedDate
 
-		variation Variation
-			isDefault
-			relationship: c44d0479-f0b0-46b4-b4d3-3063155b10c1
-			defaultHierarchy: LocalDateTable_a3941974-4712-4677-9026-c87a787dbd1e.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
 
 	column VendorID
 		dataType: string
+		isHidden
 		lineageTag: c635263e-9519-4e2c-93f0-e0148a135d85
 		summarizeBy: none
 		sourceColumn: VendorID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column SKU
 		dataType: string
+		isHidden
 		lineageTag: 8dec4b34-a65a-499d-9686-f912e600b84b
 		summarizeBy: none
 		sourceColumn: SKU
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column WarehouseID
 		dataType: string
+		isHidden
 		lineageTag: 7350ef12-2fd9-4965-8962-3c47f095fe14
 		summarizeBy: none
 		sourceColumn: WarehouseID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

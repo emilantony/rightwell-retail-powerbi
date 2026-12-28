@@ -1,0 +1,90 @@
+table _Measures
+	lineageTag: b4a5f26c-aefe-4bb3-9c71-65b66ac6467d
+
+	measure Receipts = COUNTROWS ( 'Fact Goods Receipts' )
+		formatString: 0
+		displayFolder: Vendor
+		lineageTag: 55d9a322-1abf-4954-9a66-01f2244e2074
+
+	measure 'On-Time %' =
+			
+			DIVIDE (
+			    CALCULATE ( [Receipts], 'Fact Goods Receipts'[IsOnTime] = TRUE () ),
+			    [Receipts]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: 8358c4e4-f4d1-4f00-95f5-c36678e2ec1e
+
+	measure 'Avg Lead Time (days)' = AVERAGE ( 'Fact Goods Receipts'[LeadTimeDays] )
+		formatString: 0.0
+		displayFolder: Vendor
+		lineageTag: 4a647550-e906-4279-97fd-c187d5cf4711
+
+	measure 'Fill Rate %' =
+			
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Fact PO Lines'[ReceivedQty] ), SUM ( 'Fact PO Lines'[OrderedQty] ) ),
+			    'Fact PO Lines'[AgeingBucket] <> "Not due"
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: a97abf66-2195-4410-8597-89c2b5cde76d
+
+	measure 'Ordered Qty' = SUM ( 'Fact PO Lines'[OrderedQty] )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: c888c640-1bc1-4e66-b7ad-ddaf907fb39e
+
+	measure 'Received Qty' = SUM ( 'Fact PO Lines'[ReceivedQty] )
+		formatString: #,0.00
+		displayFolder: Orders
+		lineageTag: 123a995f-86ce-4892-a3af-6f4ad3456ae1
+
+	measure 'Open PO Qty' = SUM ( 'Fact PO Lines'[OpenQty] )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: 2526c6f4-841f-466f-b185-e78f1750e84d
+
+	measure 'Overdue Open Qty' =
+			
+			CALCULATE ( [Open PO Qty], 'Fact PO Lines'[DaysPastDue] > 0 )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: ef0cde95-a7f9-47e2-b11c-6261f0b6e5eb
+
+	measure 'Overdue %' = DIVIDE ( [Overdue Open Qty], [Open PO Qty] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Orders
+		lineageTag: 8bf0243d-7246-4c72-b1f3-c0ed5edb292e
+
+	measure 'PO Lines' = COUNTROWS ( 'Fact PO Lines' )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: c030247b-36d0-4b38-980d-b41ec9209233
+
+	measure 'Qty Due (by promised date)' =
+			
+			CALCULATE (
+			    [Ordered Qty],
+			    USERELATIONSHIP ( 'Fact PO Lines'[PromisedDate], 'Dim Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: 1663ca66-a48a-43a0-a598-1c675c58b004
+
+	column Column
+		formatString: 0
+		lineageTag: a9516cb4-cb85-4356-8b5a-78e2d09da178
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = eec297c38cbf4692a532b1655b503fe2
+

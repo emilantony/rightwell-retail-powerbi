@@ -3,15 +3,13 @@ table 'Fact Sales'
 
 	column Date
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 7b66d149-12f9-410f-8bb2-725a72f4cd65
 		summarizeBy: none
 		sourceColumn: Date
 
-		variation Variation
-			isDefault
-			relationship: 0dfadd9d-8821-4a03-a694-4adbb2b926e2
-			defaultHierarchy: LocalDateTable_a0bfc9fb-07a5-44c9-aef5-fa94c3a22141.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -27,9 +25,12 @@ table 'Fact Sales'
 
 	column WarehouseID
 		dataType: string
+		isHidden
 		lineageTag: a724fb3f-ec1e-4959-9a84-7a5daa0280d2
 		summarizeBy: none
 		sourceColumn: WarehouseID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

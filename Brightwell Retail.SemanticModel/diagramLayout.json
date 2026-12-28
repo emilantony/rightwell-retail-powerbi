@@ -1,0 +1,164 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 203.33333969116211,
+        "y": 135
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1391.9892876369174,
+            "y": 459.76429450599414
+          },
+          "nodeIndex": "Dim Date",
+          "nodeLineageTag": "565250c4-1e52-450f-82ed-349e20fc82d1",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 891.85409285523508
+          },
+          "nodeIndex": "Dim Lab",
+          "nodeLineageTag": "120608a6-f505-49cd-889c-eb06dce9a973",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 837.73207032729647,
+            "y": 177.90188765103085
+          },
+          "nodeIndex": "Dim Product",
+          "nodeLineageTag": "a4874ac4-1b84-4f98-80b2-744283abba76",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 400.71132370572627,
+            "y": 893.52858901198806
+          },
+          "nodeIndex": "Dim Vendor",
+          "nodeLineageTag": "e7904c35-f5c6-4813-9213-df186977cb53",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 874.5423819184582,
+            "y": 526.80794440610453
+          },
+          "nodeIndex": "Dim Warehouse",
+          "nodeLineageTag": "4bda99fb-1bb0-40eb-88d8-43febb3ce160",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 588.181944079593,
+            "y": 540.13909762476146
+          },
+          "nodeIndex": "Fact Goods Receipts",
+          "nodeLineageTag": "49ccf449-9d0f-42fa-ab05-81b89dec86a3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 919.75663307185664,
+            "y": -50
+          },
+          "nodeIndex": "Fact Inventory Snapshot",
+          "nodeLineageTag": "61648394-964c-4838-945d-345d2dfc001c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 224.51885712371956,
+            "y": 540.10473154140072
+          },
+          "nodeIndex": "Fact Lab Tests",
+          "nodeLineageTag": "ff84580f-be31-4711-9ac7-d4dc92dd821b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1040.5967050827696,
+            "y": 753.42975611547672
+          },
+          "nodeIndex": "Fact PO Lines",
+          "nodeLineageTag": "286a0442-9d97-4dc2-9c72-4ad411929af1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1157.9892876369177,
+            "y": 274.32507504139653
+          },
+          "nodeIndex": "Fact Sales",
+          "nodeLineageTag": "7d3fa2fe-2120-4d48-8884-dfa7904504e4",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1625.9892876369174,
+            "y": 495.76429450599403
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 40,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

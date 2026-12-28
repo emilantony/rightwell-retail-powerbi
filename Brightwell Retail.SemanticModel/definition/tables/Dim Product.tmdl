@@ -65,9 +65,12 @@ table 'Dim Product'
 
 	column PrimaryVendorID
 		dataType: string
+		isHidden
 		lineageTag: 3791c63e-fff4-4bde-8e31-735d5cd9e9b5
 		summarizeBy: none
 		sourceColumn: PrimaryVendorID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -77,11 +80,6 @@ table 'Dim Product'
 		lineageTag: c0141a38-db14-43e3-895a-4ee641caeb68
 		summarizeBy: none
 		sourceColumn: LaunchDate
-
-		variation Variation
-			isDefault
-			relationship: f64c29b8-02b3-4b95-ac1d-7ad134430abb
-			defaultHierarchy: LocalDateTable_18390992-e1da-469a-a3e1-c51d2ef6d3e6.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 

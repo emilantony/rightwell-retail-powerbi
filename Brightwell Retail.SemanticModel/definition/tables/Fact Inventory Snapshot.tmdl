@@ -3,15 +3,13 @@ table 'Fact Inventory Snapshot'
 
 	column SnapshotDate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 4f7f8861-d6be-4a73-a148-31a2b8f98359
 		summarizeBy: none
 		sourceColumn: SnapshotDate
 
-		variation Variation
-			isDefault
-			relationship: d103dca6-0290-4a49-be97-65a753fdefef
-			defaultHierarchy: LocalDateTable_8ca7d69e-e320-4b2a-846f-7ee901828cf0.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -19,17 +17,23 @@ table 'Fact Inventory Snapshot'
 
 	column SKU
 		dataType: string
+		isHidden
 		lineageTag: d7443180-a206-4b0b-91d7-c87f95cdbc8d
 		summarizeBy: none
 		sourceColumn: SKU
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column WarehouseID
 		dataType: string
+		isHidden
 		lineageTag: 9d3d272c-061a-41af-ab7e-eae4545a862f
 		summarizeBy: none
 		sourceColumn: WarehouseID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

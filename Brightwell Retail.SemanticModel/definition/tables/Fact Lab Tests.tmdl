@@ -3,9 +3,12 @@ table 'Fact Lab Tests'
 
 	column TestID
 		dataType: string
+		isHidden
 		lineageTag: dcc13244-1214-45ad-bf00-ac6fd6577b78
 		summarizeBy: none
 		sourceColumn: TestID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -19,25 +22,34 @@ table 'Fact Lab Tests'
 
 	column LabID
 		dataType: string
+		isHidden
 		lineageTag: e47023e5-b54f-48a2-96a5-3bb5789be348
 		summarizeBy: none
 		sourceColumn: LabID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column SKU
 		dataType: string
+		isHidden
 		lineageTag: 23472705-21bc-41fc-9757-b6ad28240f52
 		summarizeBy: none
 		sourceColumn: SKU
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column VendorID
 		dataType: string
+		isHidden
 		lineageTag: 9dbfb333-b0c6-42d6-873e-8dacd620c982
 		summarizeBy: none
 		sourceColumn: VendorID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -48,26 +60,19 @@ table 'Fact Lab Tests'
 		summarizeBy: none
 		sourceColumn: SampleDate
 
-		variation Variation
-			isDefault
-			relationship: b7099f9b-02f1-4369-a8be-9e95d491855d
-			defaultHierarchy: LocalDateTable_fc832767-79ec-40ca-aeb3-1ebbdcd766db.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
 
 	column ResultDate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 34ab8f80-f1e0-4836-ad7e-7d695865560a
 		summarizeBy: none
 		sourceColumn: ResultDate
 
-		variation Variation
-			isDefault
-			relationship: 33e87d9f-79f4-4142-9054-fcd45da0689a
-			defaultHierarchy: LocalDateTable_178218cf-803f-4d94-ad33-17efd1406e9d.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

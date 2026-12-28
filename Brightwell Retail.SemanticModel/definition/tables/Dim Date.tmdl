@@ -1,17 +1,14 @@
 table 'Dim Date'
 	lineageTag: 565250c4-1e52-450f-82ed-349e20fc82d1
+	dataCategory: Time
 
 	column Date
 		dataType: dateTime
+		isKey
 		formatString: Long Date
 		lineageTag: 121dda88-160e-4045-af88-4cae2b62f6e9
 		summarizeBy: none
 		sourceColumn: Date
-
-		variation Variation
-			isDefault
-			relationship: a6f29263-688b-4011-ab83-53d5298f3929
-			defaultHierarchy: LocalDateTable_2a19f8ae-974a-4fe6-a123-e3f27e816fc5.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -36,10 +33,13 @@ table 'Dim Date'
 
 	column MonthNo
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 0c98c479-9fd7-4819-8044-e5dcb2402560
 		summarizeBy: sum
 		sourceColumn: MonthNo
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -48,6 +48,9 @@ table 'Dim Date'
 		lineageTag: 1c8bbbb4-28da-4613-8329-af21844655b8
 		summarizeBy: none
 		sourceColumn: Month
+		sortByColumn: MonthNo
+
+		changedProperty = SortByColumn
 
 		annotation SummarizationSetBy = Automatic
 
@@ -56,15 +59,21 @@ table 'Dim Date'
 		lineageTag: 21adadc9-cc6a-490a-b084-edbdb932ff28
 		summarizeBy: none
 		sourceColumn: YearMonth
+		sortByColumn: YearMonthNo
+
+		changedProperty = SortByColumn
 
 		annotation SummarizationSetBy = Automatic
 
 	column YearMonthNo
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: ed88b05b-9088-43da-b8fb-5bd6acba79ce
 		summarizeBy: sum
 		sourceColumn: YearMonthNo
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -74,11 +83,6 @@ table 'Dim Date'
 		lineageTag: 9bfe78e7-3b9a-473d-83e0-4705cda6d090
 		summarizeBy: none
 		sourceColumn: WeekEnding
-
-		variation Variation
-			isDefault
-			relationship: e264169b-5a7f-4e70-87c1-630a8bc79808
-			defaultHierarchy: LocalDateTable_02cb3d89-c882-4cb3-b3d9-74ccac7e99cd.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 

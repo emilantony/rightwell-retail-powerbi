@@ -57,11 +57,6 @@ table 'Dim Vendor'
 		summarizeBy: none
 		sourceColumn: OnboardedDate
 
-		variation Variation
-			isDefault
-			relationship: a9ab5366-7040-4f6e-9cf4-da40fee641bd
-			defaultHierarchy: LocalDateTable_f8c274ef-013b-4507-8295-f38c9c30a7e4.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date

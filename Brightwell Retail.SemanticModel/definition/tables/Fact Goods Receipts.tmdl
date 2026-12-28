@@ -19,15 +19,13 @@ table 'Fact Goods Receipts'
 
 	column ReceiptDate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 2d207d61-bd12-44f4-9c13-77aa53c5c441
 		summarizeBy: none
 		sourceColumn: ReceiptDate
 
-		variation Variation
-			isDefault
-			relationship: 395c4943-08f6-4949-a448-cbb1e0b5a3c8
-			defaultHierarchy: LocalDateTable_6759b1a0-c23c-4cb2-b517-d35e47220a06.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -53,15 +51,13 @@ table 'Fact Goods Receipts'
 
 	column PODate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 260259a4-b550-4f66-ba21-fa88f3bc26d7
 		summarizeBy: none
 		sourceColumn: PODate
 
-		variation Variation
-			isDefault
-			relationship: a193a5f3-f5a2-4fcb-9c06-150503aee5d3
-			defaultHierarchy: LocalDateTable_caac8c3f-7b8a-4a4a-a986-2265b584f855.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -69,15 +65,13 @@ table 'Fact Goods Receipts'
 
 	column PromisedDate
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: f471ea84-f6c5-4f85-b32c-85499fb187cd
 		summarizeBy: none
 		sourceColumn: PromisedDate
 
-		variation Variation
-			isDefault
-			relationship: 5156e254-5cc9-4c74-a70d-fe6d974957d8
-			defaultHierarchy: LocalDateTable_3dbe8e03-b9ee-43fa-84d4-6c3d96aba1c8.'Date Hierarchy'
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -85,25 +79,34 @@ table 'Fact Goods Receipts'
 
 	column VendorID
 		dataType: string
+		isHidden
 		lineageTag: 64670706-92a4-4fd4-8b32-8bac6e3e1234
 		summarizeBy: none
 		sourceColumn: VendorID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column SKU
 		dataType: string
+		isHidden
 		lineageTag: eeaeb974-9129-4b45-b8da-0bb8b7f9999d
 		summarizeBy: none
 		sourceColumn: SKU
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column WarehouseID
 		dataType: string
+		isHidden
 		lineageTag: 1c69221a-c754-4dd9-bad8-372f099d0a86
 		summarizeBy: none
 		sourceColumn: WarehouseID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
