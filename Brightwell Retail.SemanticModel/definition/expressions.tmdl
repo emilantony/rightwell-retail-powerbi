@@ -1,0 +1,45 @@
+expression DataFolder = "D:\Materials\Portfolio\rightwell-retail-powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 701a8f34-1bbc-451a-8947-cce0210a566e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression ReportDate = #date(2025, 12, 31) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: ae3dfd28-8321-403b-b460-566117bf25ee
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+
+expression 'stg PO Lines' =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "purchase_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Headers, {
+		        {"PONumber", type text}, {"POLineID", type text}, {"PODate", type date}, {"PromisedDate", type date},
+		        {"VendorID", type text}, {"SKU", type text}, {"WarehouseID", type text},
+		        {"OrderedQty", Int64.Type}, {"UnitCost", Currency.Type}, {"Status", type text}}, "en-US")
+		in
+		    Typed
+	lineageTag: 114d1c84-8b9b-4e25-bb0d-02373d47bc51
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'stg Goods Receipts' =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "goods_receipts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Headers, {
+		        {"GRNID", type text}, {"POLineID", type text}, {"ReceiptDate", type date},
+		        {"ReceivedQty", Int64.Type}, {"RejectedQty", Int64.Type}}, "en-US")
+		in
+		    Typed
+	lineageTag: cf619248-d37d-4e9b-b044-fa28edf87182
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,71 @@
+table 'Fact Sales'
+	lineageTag: 7d3fa2fe-2120-4d48-8884-dfa7904504e4
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7b66d149-12f9-410f-8bb2-725a72f4cd65
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 0dfadd9d-8821-4a03-a694-4adbb2b926e2
+			defaultHierarchy: LocalDateTable_a0bfc9fb-07a5-44c9-aef5-fa94c3a22141.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SKU
+		dataType: string
+		lineageTag: 260ef33f-1535-4eb8-adad-f92275776e44
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarehouseID
+		dataType: string
+		lineageTag: a724fb3f-ec1e-4959-9a84-7a5daa0280d2
+		summarizeBy: none
+		sourceColumn: WarehouseID
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitsSold
+		dataType: int64
+		formatString: 0
+		lineageTag: 4224fe41-5302-4a78-a2f6-ab37912cce99
+		summarizeBy: sum
+		sourceColumn: UnitsSold
+
+		annotation SummarizationSetBy = Automatic
+
+	column NetSales
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 1c861cdc-61dd-49d9-b2e9-aea248417a14
+		summarizeBy: sum
+		sourceColumn: NetSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition 'Fact Sales' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"Date", type date}, {"SKU", type text}, {"WarehouseID", type text},
+				        {"UnitsSold", Int64.Type}, {"NetSales", Currency.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

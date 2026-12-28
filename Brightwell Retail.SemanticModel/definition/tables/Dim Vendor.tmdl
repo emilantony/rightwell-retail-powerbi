@@ -1,0 +1,84 @@
+table 'Dim Vendor'
+	lineageTag: e7904c35-f5c6-4813-9213-df186977cb53
+
+	column VendorID
+		dataType: string
+		lineageTag: 8f67482e-4b3a-43dc-8bf0-32eedfc8482e
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorName
+		dataType: string
+		lineageTag: 7adc0a22-592e-4c0a-9ed7-41191c638279
+		summarizeBy: none
+		sourceColumn: VendorName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: b9145d32-ad20-4027-b96e-cb3b2fcb5e96
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: c8ae6dd2-d174-4a89-9c3d-def7325360cb
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorTier
+		dataType: string
+		lineageTag: 1c529ff2-de04-494f-a2cc-010c13e0f7d0
+		summarizeBy: none
+		sourceColumn: VendorTier
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentTermsDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b9d6d47-0d9d-4d6f-af5d-d94a1ebc8ad7
+		summarizeBy: sum
+		sourceColumn: PaymentTermsDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column OnboardedDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 28c601b3-17b2-441a-a2b4-86999838f31d
+		summarizeBy: none
+		sourceColumn: OnboardedDate
+
+		variation Variation
+			isDefault
+			relationship: a9ab5366-7040-4f6e-9cf4-da40fee641bd
+			defaultHierarchy: LocalDateTable_f8c274ef-013b-4507-8295-f38c9c30a7e4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Dim Vendor' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "vendors.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"VendorID", type text}, {"VendorName", type text}, {"Country", type text}, {"State", type text},
+				        {"VendorTier", type text}, {"PaymentTermsDays", Int64.Type}, {"OnboardedDate", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

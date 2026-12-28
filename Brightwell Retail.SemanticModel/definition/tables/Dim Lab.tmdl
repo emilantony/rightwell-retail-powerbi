@@ -1,0 +1,41 @@
+table 'Dim Lab'
+	lineageTag: 120608a6-f505-49cd-889c-eb06dce9a973
+
+	column LabID
+		dataType: string
+		lineageTag: ae932496-a90e-43f8-93a9-09ccbe1bd52d
+		summarizeBy: none
+		sourceColumn: LabID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LabName
+		dataType: string
+		lineageTag: 90e12146-1af7-4bad-be0b-c9677991670b
+		summarizeBy: none
+		sourceColumn: LabName
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: b7b4376a-26e7-4fd0-ad20-a72509f71172
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Lab' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "labs.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"LabID", type text}, {"LabName", type text}, {"City", type text}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

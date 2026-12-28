@@ -1,0 +1,109 @@
+table 'Dim Date'
+	lineageTag: 565250c4-1e52-450f-82ed-349e20fc82d1
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 121dda88-160e-4045-af88-4cae2b62f6e9
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: a6f29263-688b-4011-ab83-53d5298f3929
+			defaultHierarchy: LocalDateTable_2a19f8ae-974a-4fe6-a123-e3f27e816fc5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b22cfc2e-51bd-416c-90de-bf9f6a773e9a
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: f41c705a-099d-4002-9e75-7bac5db470b7
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c98c479-9fd7-4819-8044-e5dcb2402560
+		summarizeBy: sum
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 1c8bbbb4-28da-4613-8329-af21844655b8
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: string
+		lineageTag: 21adadc9-cc6a-490a-b084-edbdb932ff28
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthNo
+		dataType: int64
+		formatString: 0
+		lineageTag: ed88b05b-9088-43da-b8fb-5bd6acba79ce
+		summarizeBy: sum
+		sourceColumn: YearMonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekEnding
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9bfe78e7-3b9a-473d-83e0-4705cda6d090
+		summarizeBy: none
+		sourceColumn: WeekEnding
+
+		variation Variation
+			isDefault
+			relationship: e264169b-5a7f-4e70-87c1-630a8bc79808
+			defaultHierarchy: LocalDateTable_02cb3d89-c882-4cb3-b3d9-74ccac7e99cd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Dim Date' = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2024, 1, 1),
+				    EndDate = #date(2026, 1, 31),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    ToTable = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
+				    Year = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    Quarter = Table.AddColumn(Year, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    MonthNo = Table.AddColumn(Quarter, "MonthNo", each Date.Month([Date]), Int64.Type),
+				    Month = Table.AddColumn(MonthNo, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    YearMonth = Table.AddColumn(Month, "YearMonth", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    YearMonthNo = Table.AddColumn(YearMonth, "YearMonthNo", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    WeekEnding = Table.AddColumn(YearMonthNo, "WeekEnding", each Date.EndOfWeek([Date], Day.Monday), type date)
+				in
+				    WeekEnding
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

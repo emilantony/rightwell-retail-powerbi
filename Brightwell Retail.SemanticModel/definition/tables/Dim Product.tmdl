@@ -1,0 +1,106 @@
+table 'Dim Product'
+	lineageTag: a4874ac4-1b84-4f98-80b2-744283abba76
+
+	column SKU
+		dataType: string
+		lineageTag: 56de88d5-f5a4-4ea7-a86d-588d8cc11bd4
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: c7e0b48d-d4d0-422d-9602-0c71c2198e8f
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a782112c-5537-4b6c-b6d4-240e51a0e4ad
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column SubCategory
+		dataType: string
+		lineageTag: 5666da5d-ace8-4a09-a6a9-28a9d451132e
+		summarizeBy: none
+		sourceColumn: SubCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 181ba598-b17d-41a1-908a-56165b3aa530
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column MRP
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 5c1992b3-b355-4281-9cf8-b8b223f6cc5a
+		summarizeBy: sum
+		sourceColumn: MRP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column UnitCost
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: b3435669-6b3d-470c-8a41-6be5dbedb8ed
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column PrimaryVendorID
+		dataType: string
+		lineageTag: 3791c63e-fff4-4bde-8e31-735d5cd9e9b5
+		summarizeBy: none
+		sourceColumn: PrimaryVendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LaunchDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c0141a38-db14-43e3-895a-4ee641caeb68
+		summarizeBy: none
+		sourceColumn: LaunchDate
+
+		variation Variation
+			isDefault
+			relationship: f64c29b8-02b3-4b95-ac1d-7ad134430abb
+			defaultHierarchy: LocalDateTable_18390992-e1da-469a-a3e1-c51d2ef6d3e6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Dim Product' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "products.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"SKU", type text}, {"ProductName", type text}, {"Category", type text}, {"SubCategory", type text},
+				        {"Gender", type text}, {"MRP", Currency.Type}, {"UnitCost", Currency.Type},
+				        {"PrimaryVendorID", type text}, {"LaunchDate", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

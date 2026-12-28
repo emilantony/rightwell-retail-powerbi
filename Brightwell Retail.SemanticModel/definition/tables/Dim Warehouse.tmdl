@@ -1,0 +1,50 @@
+table 'Dim Warehouse'
+	lineageTag: 4bda99fb-1bb0-40eb-88d8-43febb3ce160
+
+	column WarehouseID
+		dataType: string
+		lineageTag: 681dc544-28f7-4276-9ee7-b6da72f33628
+		summarizeBy: none
+		sourceColumn: WarehouseID
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarehouseName
+		dataType: string
+		lineageTag: 104c97f3-7ea6-4bea-87ba-17d438cd7690
+		summarizeBy: none
+		sourceColumn: WarehouseName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 4340d15e-5bb3-4df0-b85f-1415789304bf
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: fc35b13f-ef76-48de-8ab8-43b13ad3b66c
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Warehouse' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "warehouses.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"WarehouseID", type text}, {"WarehouseName", type text}, {"Region", type text}, {"City", type text}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

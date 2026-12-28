@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Brightwell Retail"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "86323280-3edb-4eca-8946-904e5ca13055"
+  }
+}

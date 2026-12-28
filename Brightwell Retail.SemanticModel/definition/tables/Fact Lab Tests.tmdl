@@ -1,0 +1,126 @@
+table 'Fact Lab Tests'
+	lineageTag: ff84580f-be31-4711-9ac7-d4dc92dd821b
+
+	column TestID
+		dataType: string
+		lineageTag: dcc13244-1214-45ad-bf00-ac6fd6577b78
+		summarizeBy: none
+		sourceColumn: TestID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GRNID
+		dataType: string
+		lineageTag: 05ecc757-29b0-40e8-9e51-fab79e7dc88b
+		summarizeBy: none
+		sourceColumn: GRNID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LabID
+		dataType: string
+		lineageTag: e47023e5-b54f-48a2-96a5-3bb5789be348
+		summarizeBy: none
+		sourceColumn: LabID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU
+		dataType: string
+		lineageTag: 23472705-21bc-41fc-9757-b6ad28240f52
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorID
+		dataType: string
+		lineageTag: 9dbfb333-b0c6-42d6-873e-8dacd620c982
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SampleDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: db983d19-41a2-4e5f-a828-0183604b416d
+		summarizeBy: none
+		sourceColumn: SampleDate
+
+		variation Variation
+			isDefault
+			relationship: b7099f9b-02f1-4369-a8be-9e95d491855d
+			defaultHierarchy: LocalDateTable_fc832767-79ec-40ca-aeb3-1ebbdcd766db.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ResultDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 34ab8f80-f1e0-4836-ad7e-7d695865560a
+		summarizeBy: none
+		sourceColumn: ResultDate
+
+		variation Variation
+			isDefault
+			relationship: 33e87d9f-79f4-4142-9054-fcd45da0689a
+			defaultHierarchy: LocalDateTable_178218cf-803f-4d94-ad33-17efd1406e9d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestType
+		dataType: string
+		lineageTag: 25d80ed1-76b9-4033-8560-bbd5ef86c2eb
+		summarizeBy: none
+		sourceColumn: TestType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: c0d92eec-4aac-4aeb-ab08-a7a321e67fb0
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	column DefectCode
+		dataType: string
+		lineageTag: ae99c77a-e352-4279-8242-65a68599f86c
+		summarizeBy: none
+		sourceColumn: DefectCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column TurnaroundDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 955d73c1-0ced-420d-95ea-e35cdb9a4132
+		summarizeBy: sum
+		sourceColumn: TurnaroundDays
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Fact Lab Tests' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "lab_tests.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"TestID", type text}, {"GRNID", type text}, {"LabID", type text}, {"SKU", type text}, {"VendorID", type text},
+				        {"SampleDate", type date}, {"ResultDate", type date}, {"TestType", type text},
+				        {"Result", type text}, {"DefectCode", type text}}, "en-US"),
+				    Turnaround = Table.AddColumn(Typed, "TurnaroundDays", each Duration.Days([ResultDate] - [SampleDate]), Int64.Type)
+				in
+				    Turnaround
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

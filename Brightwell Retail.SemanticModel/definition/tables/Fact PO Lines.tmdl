@@ -1,0 +1,165 @@
+table 'Fact PO Lines'
+	lineageTag: 286a0442-9d97-4dc2-9c72-4ad411929af1
+
+	column PONumber
+		dataType: string
+		lineageTag: f3d74708-3244-4cbd-90f2-35e1bcdc6512
+		summarizeBy: none
+		sourceColumn: PONumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column POLineID
+		dataType: string
+		lineageTag: 2ea9b574-5ce0-4b1d-8b28-483d0493c018
+		summarizeBy: none
+		sourceColumn: POLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PODate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7b8e5c49-8cbd-4c55-94b5-5e85af231db9
+		summarizeBy: none
+		sourceColumn: PODate
+
+		variation Variation
+			isDefault
+			relationship: 5e195301-0704-402d-9128-9455cfcbc17b
+			defaultHierarchy: LocalDateTable_51526507-5614-442f-b323-8fff7746cc61.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PromisedDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 684ba94e-7d93-44b7-84d7-36ca08a7d17b
+		summarizeBy: none
+		sourceColumn: PromisedDate
+
+		variation Variation
+			isDefault
+			relationship: c44d0479-f0b0-46b4-b4d3-3063155b10c1
+			defaultHierarchy: LocalDateTable_a3941974-4712-4677-9026-c87a787dbd1e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column VendorID
+		dataType: string
+		lineageTag: c635263e-9519-4e2c-93f0-e0148a135d85
+		summarizeBy: none
+		sourceColumn: VendorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU
+		dataType: string
+		lineageTag: 8dec4b34-a65a-499d-9686-f912e600b84b
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarehouseID
+		dataType: string
+		lineageTag: 7350ef12-2fd9-4965-8962-3c47f095fe14
+		summarizeBy: none
+		sourceColumn: WarehouseID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderedQty
+		dataType: int64
+		formatString: 0
+		lineageTag: e4d294e4-a13e-4b1e-b40c-5411cca75492
+		summarizeBy: sum
+		sourceColumn: OrderedQty
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitCost
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 117b44e2-f40e-4495-9908-a13a360e0705
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Status
+		dataType: string
+		lineageTag: 23b0799b-6c92-4e98-b323-8c60626c2d29
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReceivedQty
+		dataType: double
+		lineageTag: 6048da8f-c0d6-41e5-95df-e012fa8ab2c4
+		summarizeBy: sum
+		sourceColumn: ReceivedQty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OpenQty
+		dataType: int64
+		formatString: 0
+		lineageTag: 328b9824-212a-48dc-aaf3-aa6bc64df017
+		summarizeBy: sum
+		sourceColumn: OpenQty
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysPastDue
+		dataType: int64
+		formatString: 0
+		lineageTag: 765a11ef-79fb-4f9c-87a0-9fdaf87801ee
+		summarizeBy: sum
+		sourceColumn: DaysPastDue
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeingBucket
+		dataType: string
+		lineageTag: 2ba88e06-6756-4d7c-9dc7-109f39965ea7
+		summarizeBy: none
+		sourceColumn: AgeingBucket
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Fact PO Lines' = m
+		mode: import
+		source =
+				let
+				    Source = #"stg PO Lines",
+				    Received = Table.Group(#"stg Goods Receipts", {"POLineID"}, {{"ReceivedQty", each List.Sum([ReceivedQty]), Int64.Type}}),
+				    Merged = Table.NestedJoin(Source, {"POLineID"}, Received, {"POLineID"}, "R", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Merged, "R", {"ReceivedQty"}),
+				    NoNulls = Table.ReplaceValue(Expanded, null, 0, Replacer.ReplaceValue, {"ReceivedQty"}),
+				    OpenQty = Table.AddColumn(NoNulls, "OpenQty", each List.Max({[OrderedQty] - [ReceivedQty], 0}), Int64.Type),
+				    PastDue = Table.AddColumn(OpenQty, "DaysPastDue", each
+				        if [OpenQty] > 0 then List.Max({Duration.Days(ReportDate - [PromisedDate]), 0}) else 0, Int64.Type),
+				    Bucket = Table.AddColumn(PastDue, "AgeingBucket", each
+				        if [OpenQty] = 0 then "Fully received"
+				        else if [DaysPastDue] = 0 then "Not due"
+				        else if [DaysPastDue] <= 15 then "1-15 days"
+				        else if [DaysPastDue] <= 30 then "16-30 days"
+				        else if [DaysPastDue] <= 60 then "31-60 days"
+				        else "60+ days", type text)
+				in
+				    Bucket
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

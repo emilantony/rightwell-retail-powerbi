@@ -1,0 +1,42 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["DataFolder","ReportDate","Dim Vendor","Dim Product","Dim Warehouse","Dim Lab","Dim Date","stg PO Lines","stg Goods Receipts","Fact Goods Receipts","Fact PO Lines","Fact Sales","Fact Inventory Snapshot","Fact Lab Tests"]
+
+ref table 'Dim Vendor'
+ref table DateTableTemplate_592289f9-25eb-4707-9114-5e9dae201970
+ref table LocalDateTable_f8c274ef-013b-4507-8295-f38c9c30a7e4
+ref table 'Dim Product'
+ref table LocalDateTable_18390992-e1da-469a-a3e1-c51d2ef6d3e6
+ref table 'Dim Warehouse'
+ref table 'Dim Lab'
+ref table 'Dim Date'
+ref table LocalDateTable_2a19f8ae-974a-4fe6-a123-e3f27e816fc5
+ref table LocalDateTable_02cb3d89-c882-4cb3-b3d9-74ccac7e99cd
+ref table 'Fact Goods Receipts'
+ref table LocalDateTable_6759b1a0-c23c-4cb2-b517-d35e47220a06
+ref table LocalDateTable_caac8c3f-7b8a-4a4a-a986-2265b584f855
+ref table LocalDateTable_3dbe8e03-b9ee-43fa-84d4-6c3d96aba1c8
+ref table 'Fact PO Lines'
+ref table LocalDateTable_51526507-5614-442f-b323-8fff7746cc61
+ref table LocalDateTable_a3941974-4712-4677-9026-c87a787dbd1e
+ref table 'Fact Sales'
+ref table LocalDateTable_a0bfc9fb-07a5-44c9-aef5-fa94c3a22141
+ref table 'Fact Inventory Snapshot'
+ref table LocalDateTable_8ca7d69e-e320-4b2a-846f-7ee901828cf0
+ref table 'Fact Lab Tests'
+ref table LocalDateTable_fc832767-79ec-40ca-aeb3-1ebbdcd766db
+ref table LocalDateTable_178218cf-803f-4d94-ad33-17efd1406e9d
+
+ref cultureInfo en-IN
+
