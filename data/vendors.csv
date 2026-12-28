@@ -1,0 +1,15 @@
+VendorID,VendorName,Country,State,VendorTier,PaymentTermsDays,OnboardedDate
+V01,Aurora Textiles,India,Tamil Nadu,A,45,2019-06-10
+V02,Kestrel Apparel Works,India,Karnataka,A,45,2022-10-25
+V03,Meridian Garments,India,Maharashtra,A,60,2022-03-24
+V04,Lotus Footwear Co,India,Uttar Pradesh,B,30,2021-02-28
+V05,Pinecrest Leather,India,West Bengal,B,30,2021-02-18
+V06,Harbor Home Goods,India,Gujarat,A,60,2023-03-26
+V07,Sunvale Housewares,India,Rajasthan,B,45,2019-06-04
+V08,Orion Accessories,India,Delhi,B,30,2022-06-09
+V09,Bluefin Sportswear,Vietnam,Ho Chi Minh City,A,60,2019-12-29
+V10,Cedar & Stone Living,India,Kerala,C,30,2019-06-19
+V11,Jadeview Bags,China,Guangdong,B,60,2021-08-05
+V12,Maple Kids Wear,India,Punjab,C,30,2023-10-23
+V13,Silverline Footwear,Bangladesh,Dhaka,B,45,2022-08-17
+V14,Nimbus Home Textiles,India,Tamil Nadu,C,30,2022-10-02
