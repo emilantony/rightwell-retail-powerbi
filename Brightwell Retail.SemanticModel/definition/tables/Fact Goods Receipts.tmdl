@@ -128,6 +128,18 @@ table 'Fact Goods Receipts'
 
 		annotation SummarizationSetBy = Automatic
 
+	column DaysVsPromise
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 964ac686-7376-429f-92b2-4a8b04855b3f
+		summarizeBy: sum
+		sourceColumn: DaysVsPromise
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'Fact Goods Receipts' = m
 		mode: import
 		source =
@@ -136,9 +148,10 @@ table 'Fact Goods Receipts'
 				    Merged = Table.NestedJoin(Source, {"POLineID"}, #"stg PO Lines", {"POLineID"}, "PO", JoinKind.LeftOuter),
 				    Expanded = Table.ExpandTableColumn(Merged, "PO", {"PODate", "PromisedDate", "VendorID", "SKU", "WarehouseID"}),
 				    LeadTime = Table.AddColumn(Expanded, "LeadTimeDays", each Duration.Days([ReceiptDate] - [PODate]), Int64.Type),
-				    OnTime = Table.AddColumn(LeadTime, "IsOnTime", each [ReceiptDate] <= [PromisedDate], type logical)
+				    OnTime = Table.AddColumn(LeadTime, "IsOnTime", each [ReceiptDate] <= [PromisedDate], type logical),
+				        DaysVsPromise = Table.AddColumn(OnTime, "DaysVsPromise", each Duration.Days([ReceiptDate] - [PromisedDate]), Int64.Type)
 				in
-				    OnTime
+				    DaysVsPromise
 
 	annotation PBI_NavigationStepName = Navigation
 

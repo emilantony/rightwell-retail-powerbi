@@ -73,6 +73,355 @@ table _Measures
 		displayFolder: Orders
 		lineageTag: 1663ca66-a48a-43a0-a598-1c675c58b004
 
+	measure 'Target OTIF' = 0.80
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: 3eb1f3e6-ccd9-4ab4-8698-95816f9434d4
+
+	measure 'Benchmark OTIF' = 0.90
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: ff82cfd7-871a-46c8-a28d-7c32d119b1d7
+
+	measure 'Target Perfect Order' = 0.75
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: 9a9ec36b-02b4-4772-bbb4-4c74105a3026
+
+	measure 'Target In-Full' = 0.95
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: b5de7f9b-d939-42db-b35e-19b3f1d87abd
+
+	measure 'Target In-Stock' = 0.97
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: e41adfcf-756a-4e0a-8ae0-34935d394af0
+
+	measure 'Target Lab Fail' = 0.05
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: d4d6431b-1dd2-416d-8355-5a02abd46ae1
+
+	measure 'OTIF Red Threshold' = 0.70
+		formatString: 0%;-0%;0%
+		displayFolder: Targets
+		lineageTag: 1e52dae9-48c1-4f92-a1dc-086bc8509a74
+
+	measure 'Due PO Lines' =
+			
+			CALCULATE (
+			    COUNTROWS ( 'Fact PO Lines' ),
+			    'Fact PO Lines'[IsDue] = TRUE (),
+			    USERELATIONSHIP ( 'Fact PO Lines'[PromisedDate], 'Dim Date'[Date] )
+			)
+		formatString: 0
+		displayFolder: Vendor
+		lineageTag: 07d959f0-86c5-40ff-9602-98a52ced4a74
+
+	measure 'OTIF %' = DIVIDE ( CALCULATE ( [Due PO Lines], 'Fact PO Lines'[IsOTIF] = TRUE () ), [Due PO Lines] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: 539c78ba-194f-4994-8188-a66bb55c6d22
+
+	measure 'Perfect Supplier Order %' = DIVIDE ( CALCULATE ( [Due PO Lines], 'Fact PO Lines'[IsPerfect] = TRUE () ), [Due PO Lines] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: 00fba322-3b23-403a-b8af-0477feea106f
+
+	measure 'In-Full %' = DIVIDE ( CALCULATE ( [Due PO Lines], 'Fact PO Lines'[IsInFull] = TRUE () ), [Due PO Lines] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: 8d0ee2ed-2f3c-4383-a065-c7b05b6c18cb
+
+	measure 'OTIF % PY' = CALCULATE ( [OTIF %], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: 4e7deac0-bc2d-416a-80a3-f2a2f3b5d2cb
+
+	measure 'OTIF vs PY (pts)' = ( [OTIF %] - [OTIF % PY] ) * 100
+		formatString: 0.0
+		displayFolder: Vendor
+		lineageTag: 0c645380-4c3d-4939-a32e-fd8c00829965
+
+	measure 'Delivery Consistency (days)' = STDEV.S ( 'Fact Goods Receipts'[DaysVsPromise] )
+		formatString: 0.0
+		displayFolder: Vendor
+		lineageTag: 341a4da7-6803-4492-99ea-42142dab1587
+
+	measure 'Avg Days Late' =
+			
+			AVERAGEX (
+			    FILTER ( 'Fact Goods Receipts', 'Fact Goods Receipts'[DaysVsPromise] > 0 ),
+			    'Fact Goods Receipts'[DaysVsPromise]
+			)
+		formatString: 0.0
+		displayFolder: Vendor
+		lineageTag: 76721fa8-eb44-4313-856d-427bee9295b0
+
+	measure Spend = SUM ( 'Fact PO Lines'[POValue] )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Vendor
+		lineageTag: 1d03368c-9242-4778-9ebc-eba3617ddea2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Spend Share %' = DIVIDE ( [Spend], CALCULATE ( [Spend], ALL ( 'Dim Vendor' ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Vendor
+		lineageTag: bd838f9d-7f42-43e3-9af7-17f49faef0cd
+
+	measure 'Overdue PO Value' =
+			
+			CALCULATE (
+			    SUM ( 'Fact PO Lines'[OpenValue] ),
+			    'Fact PO Lines'[DaysPastDue] > 0,
+			    REMOVEFILTERS ( 'Dim Date' )
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Orders
+		lineageTag: 04cbe241-fd3f-41b0-b8fa-8266993a6311
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Months Red' =
+			
+			IF (
+			    NOT ISBLANK ( [Due PO Lines] ),
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( 'Dim Date'[YearMonthNo] ),
+			            VAR o = [OTIF %]
+			            RETURN NOT ISBLANK ( o ) && o < [OTIF Red Threshold]
+			        )
+			    ) + 0
+			)
+		formatString: 0
+		displayFolder: Vendor
+		lineageTag: 796198c5-154f-4c96-87e7-0f30c11323b0
+
+	measure 'Last Snapshot Date' =
+			
+			CALCULATE ( MAX ( 'Fact Inventory Snapshot'[SnapshotDate] ), ALL ( 'Dim Product' ), ALL ( 'Dim Warehouse' ) )
+		formatString: dd/mm/yyyy
+		displayFolder: Inventory
+		lineageTag: 7ba11eaf-ec30-44f2-a97b-dfb62bebcb09
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'On Hand Qty' =
+			
+			VAR LastSnap = [Last Snapshot Date]
+			RETURN CALCULATE ( SUM ( 'Fact Inventory Snapshot'[OnHandQty] ), 'Dim Date'[Date] = LastSnap )
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: a382adf4-5f52-4904-90a8-43702f35f9c9
+
+	measure 'Inventory Value' =
+			
+			VAR LastSnap = [Last Snapshot Date]
+			RETURN
+			    CALCULATE (
+			        SUMX ( 'Fact Inventory Snapshot', 'Fact Inventory Snapshot'[OnHandQty] * RELATED ( 'Dim Product'[UnitCost] ) ),
+			        'Dim Date'[Date] = LastSnap
+			    )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Inventory
+		lineageTag: 43246a6a-8e79-4d37-9217-916fae498a10
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Avg Inventory Value' =
+			
+			AVERAGEX (
+			    VALUES ( 'Fact Inventory Snapshot'[SnapshotDate] ),
+			    CALCULATE ( SUMX ( 'Fact Inventory Snapshot', 'Fact Inventory Snapshot'[OnHandQty] * RELATED ( 'Dim Product'[UnitCost] ) ) )
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Inventory
+		lineageTag: 7ca8554b-01e8-48d9-8ae6-93be9e821a3a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Units Sold' = SUM ( 'Fact Sales'[UnitsSold] )
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: 3699806e-bf13-46d5-a3e0-56cffcd1607c
+
+	measure 'Avg Daily Units (28d)' =
+			
+			VAR EndDate = [Last Snapshot Date]
+			RETURN DIVIDE ( CALCULATE ( [Units Sold], DATESINPERIOD ( 'Dim Date'[Date], EndDate, -28, DAY ) ), 28 )
+		formatString: 0.0
+		displayFolder: Inventory
+		lineageTag: 663bf744-b925-4e87-b0a3-19dc2cba5204
+
+	measure 'Weeks of Cover' = DIVIDE ( [On Hand Qty], [Avg Daily Units (28d)] * 7 )
+		formatString: 0.0
+		displayFolder: Inventory
+		lineageTag: bc0299a2-d18f-484a-85e2-1dfa052de2b0
+
+	measure 'Stocked Locations' =
+			
+			VAR LastSnap = [Last Snapshot Date]
+			RETURN CALCULATE ( COUNTROWS ( 'Fact Inventory Snapshot' ), 'Dim Date'[Date] = LastSnap )
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: cedbd2fe-338c-4478-8934-15fba11dc1c9
+
+	measure 'Stock-out Locations' =
+			
+			VAR LastSnap = [Last Snapshot Date]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( 'Fact Inventory Snapshot' ),
+			        'Fact Inventory Snapshot'[OnHandQty] = 0,
+			        'Dim Date'[Date] = LastSnap
+			    )
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: 4b92fd76-3f2c-4dbe-8b7b-5e818d4ad5d8
+
+	measure 'In-Stock %' = 1 - DIVIDE ( [Stock-out Locations], [Stocked Locations] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Inventory
+		lineageTag: db39764a-18a8-443f-99c7-231867e6bc5c
+
+	measure 'Projected Stock-outs' =
+			
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( 'Fact Inventory Snapshot', 'Dim Product'[SKU], 'Dim Warehouse'[WarehouseID] ),
+			        VAR oh = [On Hand Qty]
+			        VAR adu = [Avg Daily Units (28d)]
+			        RETURN oh > 0 && adu > 0 && DIVIDE ( oh, adu * 7 ) < 2
+			    )
+			)
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: df9e5621-e803-4e0a-a7cc-4bb90bf798e0
+
+	measure 'Stock-outs Waiting on Late PO' =
+			
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( 'Fact Inventory Snapshot', 'Dim Product'[SKU], 'Dim Warehouse'[WarehouseID] ),
+			        [On Hand Qty] == 0
+			            && CALCULATE ( [Overdue Open Qty], REMOVEFILTERS ( 'Dim Date' ) ) > 0
+			    )
+			)
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: f704e0fb-9293-43ab-b523-5b16c297095b
+
+	measure 'Slow-moving SKUs' =
+			
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( 'Dim Product'[SKU] ),
+			        [On Hand Qty] > 0 && ( [Avg Daily Units (28d)] = 0 || [Weeks of Cover] > 20 )
+			    )
+			)
+		formatString: 0
+		displayFolder: Inventory
+		lineageTag: 3a395ef8-0abc-443e-b99a-85b3ef28408f
+
+	measure 'Net Sales' = SUM ( 'Fact Sales'[NetSales] )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Sales
+		lineageTag: db58aafe-d65e-4e76-95f2-775b118dfc6e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Net Sales PY' = IF ( ISBLANK ( [Net Sales] ), BLANK (), CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Sales
+		lineageTag: 01955894-d7e2-4c8f-a68f-af0f58af87c6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Net Sales YoY %' = DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: 08652d5c-f8d4-47fe-9735-d52f8437ba3f
+
+	measure COGS = SUMX ( 'Fact Sales', 'Fact Sales'[UnitsSold] * RELATED ( 'Dim Product'[UnitCost] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Sales
+		lineageTag: a0eb4cbb-bae9-4554-83a0-cb4462124acb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Gross Margin %' = DIVIDE ( [Net Sales] - [COGS], [Net Sales] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: a03fe4cd-6c7d-4486-97f2-d51f113d6e4e
+
+	measure GMROI = DIVIDE ( [Net Sales] - [COGS], [Avg Inventory Value] )
+		formatString: 0.00
+		displayFolder: Sales
+		lineageTag: 3d8b0efc-500d-4701-a40c-a3fc1d140372
+
+	measure 'Days of Inventory' = DIVIDE ( [Avg Inventory Value] * COUNTROWS ( 'Dim Date' ), [COGS] )
+		formatString: 0.0
+		displayFolder: Sales
+		lineageTag: 3fa718b7-77a3-48b4-8084-22fe7dd4686b
+
+	measure Tests = COUNTROWS ( 'Fact Lab Tests' )
+		formatString: 0
+		displayFolder: Quality
+		lineageTag: 7c66d8f7-0a40-411d-bc50-4e6f489dbb50
+
+	measure 'Failed Tests' = CALCULATE ( [Tests], 'Fact Lab Tests'[Result] = "Fail" )
+		formatString: 0
+		displayFolder: Quality
+		lineageTag: dde10919-9736-4881-b105-638a7158f26d
+
+	measure 'Lab Fail %' = DIVIDE ( [Failed Tests], [Tests] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Quality
+		lineageTag: 094fe804-b5a6-4b11-8395-2493eb5d5153
+
+	measure 'Avg Turnaround (days)' = AVERAGE ( 'Fact Lab Tests'[TurnaroundDays] )
+		formatString: 0.0
+		displayFolder: Quality
+		lineageTag: 55d3e6f1-25ad-4d51-b12b-5039bc6df290
+
+	measure 'Receipt Rejection %' = DIVIDE ( SUM ( 'Fact Goods Receipts'[RejectedQty] ), SUM ( 'Fact Goods Receipts'[ReceivedQty] ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Quality
+		lineageTag: 2f2cf107-aae0-4ef2-b61a-3b7f3e846f57
+
+	measure 'Vendor Score' = 0.5 * [OTIF %] + 0.3 * [In-Full %] + 0.2 * ( 1 - [Lab Fail %] )
+		formatString: 0.000
+		displayFolder: Vendor
+		lineageTag: e35a0c51-9e68-4060-8aba-b7078d04277d
+
+	measure 'Vendor Rating' =
+			
+			IF (
+			    HASONEVALUE ( 'Dim Vendor'[VendorName] ),
+			    VAR sc = [Vendor Score]
+			    RETURN
+			        SWITCH (
+			            TRUE (),
+			            [Lab Fail %] > 0.10 || [Receipt Rejection %] > 0.03, "Red (quality)",
+			            sc >= 0.88, "Gold",
+			            sc >= 0.85, "Silver",
+			            sc >= 0.82, "Bronze",
+			            "Red"
+			        )
+			)
+		displayFolder: Vendor
+		lineageTag: 9ed1a3fc-7886-4342-a14b-9ac231449bee
+
+	measure 'Vendor Rank' =
+			
+			IF ( HASONEVALUE ( 'Dim Vendor'[VendorName] ), RANKX ( ALL ( 'Dim Vendor'[VendorName] ), [Vendor Score], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: Vendor
+		lineageTag: d8944c6f-a2e3-4aaf-af5f-e91608f10d1c
+
 	column Column
 		formatString: 0
 		lineageTag: a9516cb4-cb85-4356-8b5a-78e2d09da178

@@ -1,8 +1,11 @@
 // Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
 // Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+
+
+
+
 EVALUATE
-SUMMARIZECOLUMNS (
-    'Dim Vendor'[VendorName], 'Dim Date'[Year],
-    "On-Time %", [On-Time %]
+CALCULATETABLE (
+    SUMMARIZECOLUMNS ( 'Fact PO Lines'[MissReason], "Lines", [Due PO Lines] ),
+    'Dim Date'[Year] = 2025
 )
-ORDER BY 'Dim Vendor'[VendorName], 'Dim Date'[Year]

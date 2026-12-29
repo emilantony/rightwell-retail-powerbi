@@ -9,6 +9,15 @@
         "page": "2.4.0"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "Brightwell_Exec_Light8430368780124109.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -24,8 +33,24 @@
           }
         }
       }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
     ]
   },
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6855"
+  ],
   "resourcePackages": [
     {
       "name": "SharedResources",
@@ -37,6 +62,22 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "Brightwell_Exec_Light8430368780124109.json",
+          "path": "Brightwell_Exec_Light8430368780124109.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "brightwell-exec-background24261045975564988.png",
+          "path": "brightwell-exec-background24261045975564988.png",
+          "type": "Image"
+        }
+      ]
     }
   ],
   "settings": {
@@ -46,5 +87,6 @@
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true
-  }
+  },
+  "linguisticSchemaSyncVersion": 2
 }

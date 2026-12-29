@@ -111,7 +111,7 @@ prod = products.set_index("SKU")
 sales_rows, inv_rows, po_rows, gr_rows = [], [], [], []
 po_counter, gr_counter = 1, 1
 slow_skus = set(rng.choice(products.SKU, 14, replace=False))      # overstocked slow movers
-stockout_prone = set(rng.choice(list(set(products.SKU) - slow_skus), 12, replace=False))
+stockout_prone = set(rng.choice(sorted(set(products.SKU) - slow_skus), 60, replace=False))   # fast sellers bought tight
 
 wk_index = {d: i for i, d in enumerate(weeks)}
 for sku, wh in pairs:
@@ -124,7 +124,7 @@ for sku, wh in pairs:
     base = rng.gamma(2.0, 2.2) * CATS[cat][4] * wh_w            # average units per week
     if sku in slow_skus:
         base *= 0.15
-    on_hand = int(base * rng.uniform(4, 9))
+    on_hand = int(base * rng.uniform(12, 18))
     on_order = []                                               # (arrival_date, qty)
     promised_lead = vend_lead[vid]
     for wk_end in weeks:
@@ -151,10 +151,13 @@ for sku, wh in pairs:
         inv_rows.append((wk_end, sku, wh, on_hand))
         # reorder logic
         pipeline = sum(q[1] for q in on_order)
-        target_cover_weeks = 5 if sku not in slow_skus else 12
+        # fashion and home retail carry deep stock: size and colour ranges, store display,
+        # and seasonal buys mean roughly 3-4 months of stock on hand is normal
+        target_cover_weeks = 8 if sku not in slow_skus else 20
+        safety_weeks = 9
         if sku in stockout_prone:
-            target_cover_weeks = 1.5
-        reorder_point = base * SEASON[cat][wk_end.month - 1] * (promised_lead / 7 + 1.5)
+            target_cover_weeks, safety_weeks = 2.5, 1.5
+        reorder_point = base * SEASON[cat][wk_end.month - 1] * (promised_lead / 7 + safety_weeks)
         if (on_hand + pipeline) < reorder_point and wk_end < END - pd.Timedelta(days=7) and wk_end >= launch - pd.Timedelta(days=14):
             qty = int(max(10, round(base * SEASON[cat][wk_end.month - 1] * target_cover_weeks * rng.uniform(1.0, 1.4), -1)))
             po_date = wk_end - pd.Timedelta(days=int(rng.integers(0, 6)))

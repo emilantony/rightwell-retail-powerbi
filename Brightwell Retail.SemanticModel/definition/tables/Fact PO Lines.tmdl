@@ -139,15 +139,141 @@ table 'Fact PO Lines'
 
 		annotation SummarizationSetBy = Automatic
 
+	column RejectedQty
+		dataType: double
+		isHidden
+		lineageTag: 568d9c17-9569-4af0-b9fd-4e12f5a88447
+		summarizeBy: sum
+		sourceColumn: RejectedQty
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LastReceiptDate
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5b0b0ce6-9fad-41d4-9692-b1579e78bac5
+		summarizeBy: none
+		sourceColumn: LastReceiptDate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column IsDue
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5ea84014-e81a-4981-b375-f80ef757bfb0
+		summarizeBy: none
+		sourceColumn: IsDue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsInFull
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: afaa9ca5-77f4-4917-90ce-9817912b8079
+		summarizeBy: none
+		sourceColumn: IsInFull
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsOnTimeLine
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: eda03a7e-66f3-40a1-9006-bf2f3d2bcb2f
+		summarizeBy: none
+		sourceColumn: IsOnTimeLine
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsOTIF
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ef3cdacf-ef66-41fa-a2b9-2cdd4fabbd11
+		summarizeBy: none
+		sourceColumn: IsOTIF
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsPerfect
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5242ada1-11a6-4670-872a-f60c979d0b5c
+		summarizeBy: none
+		sourceColumn: IsPerfect
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MissReason
+		dataType: string
+		lineageTag: 2d8072bd-3157-432f-a665-f1ae1b5ce003
+		summarizeBy: none
+		sourceColumn: MissReason
+
+		annotation SummarizationSetBy = Automatic
+
+	column POValue
+		dataType: decimal
+		isHidden
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: cfd07732-0843-487b-ae30-85ea7ed621d9
+		summarizeBy: sum
+		sourceColumn: POValue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column OpenValue
+		dataType: decimal
+		isHidden
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 807a99a2-bc5a-432b-b689-4af5cde88419
+		summarizeBy: sum
+		sourceColumn: OpenValue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
 	partition 'Fact PO Lines' = m
 		mode: import
 		source =
 				let
 				    Source = #"stg PO Lines",
-				    Received = Table.Group(#"stg Goods Receipts", {"POLineID"}, {{"ReceivedQty", each List.Sum([ReceivedQty]), Int64.Type}}),
-				    Merged = Table.NestedJoin(Source, {"POLineID"}, Received, {"POLineID"}, "R", JoinKind.LeftOuter),
-				    Expanded = Table.ExpandTableColumn(Merged, "R", {"ReceivedQty"}),
-				    NoNulls = Table.ReplaceValue(Expanded, null, 0, Replacer.ReplaceValue, {"ReceivedQty"}),
+				    Receipts = Table.Group(#"stg Goods Receipts", {"POLineID"}, {
+				        {"ReceivedQty", each List.Sum([ReceivedQty]), Int64.Type},
+				        {"RejectedQty", each List.Sum([RejectedQty]), Int64.Type},
+				        {"LastReceiptDate", each List.Max([ReceiptDate]), type date}}),
+				    Merged = Table.NestedJoin(Source, {"POLineID"}, Receipts, {"POLineID"}, "R", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Merged, "R", {"ReceivedQty", "RejectedQty", "LastReceiptDate"}),
+				    NoNulls = Table.ReplaceValue(Expanded, null, 0, Replacer.ReplaceValue, {"ReceivedQty", "RejectedQty"}),
 				    OpenQty = Table.AddColumn(NoNulls, "OpenQty", each List.Max({[OrderedQty] - [ReceivedQty], 0}), Int64.Type),
 				    PastDue = Table.AddColumn(OpenQty, "DaysPastDue", each
 				        if [OpenQty] > 0 then List.Max({Duration.Days(ReportDate - [PromisedDate]), 0}) else 0, Int64.Type),
@@ -157,9 +283,28 @@ table 'Fact PO Lines'
 				        else if [DaysPastDue] <= 15 then "1-15 days"
 				        else if [DaysPastDue] <= 30 then "16-30 days"
 				        else if [DaysPastDue] <= 60 then "31-60 days"
-				        else "60+ days", type text)
+				        else "60+ days", type text),
+				    IsDue = Table.AddColumn(Bucket, "IsDue", each [PromisedDate] < ReportDate, type logical),
+				    InFull = Table.AddColumn(IsDue, "IsInFull", each [ReceivedQty] >= [OrderedQty], type logical),
+				    OnTime = Table.AddColumn(InFull, "IsOnTimeLine", each
+				        [LastReceiptDate] <> null and [LastReceiptDate] <= [PromisedDate], type logical),
+				    OTIF = Table.AddColumn(OnTime, "IsOTIF", each [IsInFull] and [IsOnTimeLine], type logical),
+				    Perfect = Table.AddColumn(OTIF, "IsPerfect", each [IsOTIF] and [RejectedQty] = 0, type logical),
+				    Reason = Table.AddColumn(Perfect, "MissReason", each
+				        let
+				            issues = List.RemoveNulls({
+				                if [IsOnTimeLine] then null else "Late",
+				                if [IsInFull] then null else "Short",
+				                if [RejectedQty] > 0 then "Rejected" else null})
+				        in
+				            if not [IsDue] then null
+				            else if List.IsEmpty(issues) then "Perfect"
+				            else if List.Count(issues) = 1 then issues{0} & " only"
+				            else "More than one", type text),
+				    POValue = Table.AddColumn(Reason, "POValue", each [OrderedQty] * [UnitCost], Currency.Type),
+				    OpenValue = Table.AddColumn(POValue, "OpenValue", each [OpenQty] * [UnitCost], Currency.Type)
 				in
-				    Bucket
+				    OpenValue
 
 	annotation PBI_NavigationStepName = Navigation
 
