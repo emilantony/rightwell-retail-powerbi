@@ -224,10 +224,71 @@ for r in g.itertuples():
 lab_tests = pd.DataFrame(lt, columns=["GRNID", "LabID", "SKU", "VendorID", "SampleDate", "ResultDate", "TestType", "Result", "DefectCode"])
 lab_tests.insert(0, "TestID", [f"T{i+1:06d}" for i in range(len(lab_tests))])
 
+# ---------- stores ----------
+# 48 stores, 12 per region. Each sales row is given to one store in its DC's region that was open that day,
+# weighted by store size and a store "performance" factor. Uses its own random generator, so the other tables
+# (and their totals) are exactly the same as before stores were added.
+srng = np.random.default_rng(SEED + 100)
+CITIES = {"North": [("Gurugram", "Haryana"), ("New Delhi", "Delhi"), ("Noida", "Uttar Pradesh"), ("Chandigarh", "Chandigarh"),
+                    ("Jaipur", "Rajasthan"), ("Lucknow", "Uttar Pradesh"), ("Ludhiana", "Punjab"), ("Dehradun", "Uttarakhand")],
+          "South": [("Chennai", "Tamil Nadu"), ("Bengaluru", "Karnataka"), ("Hyderabad", "Telangana"), ("Kochi", "Kerala"),
+                    ("Coimbatore", "Tamil Nadu"), ("Mysuru", "Karnataka"), ("Visakhapatnam", "Andhra Pradesh"), ("Madurai", "Tamil Nadu")],
+          "East": [("Kolkata", "West Bengal"), ("Bhubaneswar", "Odisha"), ("Patna", "Bihar"), ("Guwahati", "Assam"),
+                   ("Ranchi", "Jharkhand"), ("Siliguri", "West Bengal"), ("Durgapur", "West Bengal"), ("Cuttack", "Odisha")],
+          "West": [("Mumbai", "Maharashtra"), ("Pune", "Maharashtra"), ("Ahmedabad", "Gujarat"), ("Surat", "Gujarat"),
+                   ("Nagpur", "Maharashtra"), ("Vadodara", "Gujarat"), ("Indore", "Madhya Pradesh"), ("Nashik", "Maharashtra")]}
+MANAGERS = {"North": "Rohit Malhotra", "South": "Lakshmi Narayanan", "East": "Arindam Sen", "West": "Neha Kulkarni"}
+FORMATS = [("Flagship", 24000, 36000), ("Standard", 12000, 20000), ("Express", 5000, 9000)]
+st = []
+for region in ["North", "South", "East", "West"]:
+    wh = warehouses.loc[warehouses.Region == region, "WarehouseID"].iloc[0]
+    cities = CITIES[region]
+    for k in range(12):
+        city, state = cities[k % len(cities)] if k < len(cities) else cities[int(srng.integers(0, 4))]
+        fmt, lo, hi = FORMATS[0] if k < 2 else (FORMATS[1] if k < 8 else FORMATS[2])
+        if k < 8:
+            opened = pd.Timestamp("2016-01-01") + pd.Timedelta(days=int(srng.integers(0, 2500)))
+        elif k < 10:
+            opened = pd.Timestamp("2024-02-01") + pd.Timedelta(days=int(srng.integers(0, 300)))   # new in 2024
+        else:
+            opened = pd.Timestamp("2023-01-01") + pd.Timedelta(days=int(srng.integers(0, 330)))
+        if region == "West" and k == 11:
+            opened = pd.Timestamp("2025-03-15")                                                  # new in 2025
+        if region == "South" and k == 11:
+            opened = pd.Timestamp("2025-06-10")
+        st.append((region, wh, city, state, fmt, int(srng.integers(lo, hi) // 100 * 100), opened,
+                   float(np.clip(srng.lognormal(0, 0.28), 0.55, 1.8)), MANAGERS[region]))
+stores = pd.DataFrame(st, columns=["Region", "WarehouseID", "City", "State", "Format", "SizeSqFt", "OpenDate", "Perf", "RegionManager"])
+stores.insert(0, "StoreID", [f"S{i+1:03d}" for i in range(len(stores))])
+base = stores.City + np.where(stores.Format == "Express", " Express", "")
+dup = stores.assign(b=base).groupby("b").cumcount()
+stores.insert(1, "StoreName", "Brightwell " + base + np.where(dup > 0, " " + (dup + 1).astype(str), ""))
+stores.loc[stores.StoreID == "S025", "Perf"] = 0.5      # a big store that underperforms (Kolkata flagship)
+stores.loc[stores.StoreID == "S013", "Perf"] = 1.7      # a star store (Chennai flagship)
+store_col = np.empty(len(sales), dtype=object)
+for (wh, d), idx in sales.groupby(["WarehouseID", "Date"]).groups.items():
+    cand = stores[(stores.WarehouseID == wh) & (stores.OpenDate <= d)]
+    w = (cand.SizeSqFt * cand.Perf).to_numpy(); w = w / w.sum()
+    store_col[np.asarray([sales.index.get_loc(i) for i in idx])] = srng.choice(cand.StoreID.to_numpy(), size=len(idx), p=w)
+sales.insert(3, "StoreID", store_col)
+stores = stores.drop(columns="Perf")
+
+# ---------- scale to a realistic chain size ----------
+# The simulation runs at 1/20 of real volume. Multiplying every unit and rupee amount by 20 gives
+# ~Rs 7,600 sales per sq ft a year, in line with Indian fashion/value retailers (about Rs 7,000 to 18,000).
+# Every ratio (OTIF, margin, stock days, GMROI, YoY) stays exactly the same.
+SCALE = 20
+sales["UnitsSold"] *= SCALE
+sales["NetSales"] = (sales.NetSales * SCALE).round(2)
+inventory["OnHandQty"] *= SCALE
+pos["OrderedQty"] *= SCALE
+grn["ReceivedQty"] *= SCALE
+grn["RejectedQty"] *= SCALE
+
 # ---------- write ----------
 vendors = vendors.drop(columns="PromisedLeadDays")
 products = products[["SKU", "ProductName", "Category", "SubCategory", "Gender", "MRP", "UnitCost", "PrimaryVendorID", "LaunchDate"]]
-for name, df in {"vendors": vendors, "products": products, "warehouses": warehouses, "labs": labs,
+for name, df in {"vendors": vendors, "products": products, "warehouses": warehouses, "stores": stores, "labs": labs,
                  "purchase_orders": pos, "goods_receipts": grn, "sales": sales,
                  "inventory_snapshot": inventory, "lab_tests": lab_tests}.items():
     df.to_csv(OUT / f"{name}.csv", index=False, date_format="%Y-%m-%d")

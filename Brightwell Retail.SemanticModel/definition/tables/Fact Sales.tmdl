@@ -54,6 +54,17 @@ table 'Fact Sales'
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
+	column StoreID
+		dataType: string
+		isHidden
+		lineageTag: db6274d9-6dc5-4e28-8bf3-e1803c7ca209
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'Fact Sales' = m
 		mode: import
 		source =
@@ -61,7 +72,7 @@ table 'Fact Sales'
 				    Source = Csv.Document(File.Contents(DataFolder & "sales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    Typed = Table.TransformColumnTypes(Headers, {
-				        {"Date", type date}, {"SKU", type text}, {"WarehouseID", type text},
+				                {"Date", type date}, {"SKU", type text}, {"WarehouseID", type text}, {"StoreID", type text},
 				        {"UnitsSold", Int64.Type}, {"NetSales", Currency.Type}}, "en-US")
 				in
 				    Typed

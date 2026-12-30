@@ -4,8 +4,8 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 203.33333969116211,
-        "y": 135
+        "x": 0,
+        "y": 163.33333969116211
       },
       "nodes": [
         {
@@ -140,12 +140,26 @@
         },
         {
           "location": {
-            "x": 1625.9892876369174,
-            "y": 495.76429450599403
+            "x": 1740.9892876369174,
+            "y": 420.76429450599403
           },
           "nodeIndex": "_Measures",
+          "nodeLineageTag": "b4a5f26c-aefe-4bb3-9c71-65b66ac6467d",
           "size": {
             "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1507.4892876369174,
+            "y": 883.264294505994
+          },
+          "nodeIndex": "Dim Store",
+          "nodeLineageTag": "0654ef4b-1e46-4ccd-a7fd-659d02873997",
+          "size": {
+            "height": 300,
             "width": 234
           },
           "zIndex": 0

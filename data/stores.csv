@@ -1,0 +1,49 @@
+StoreID,StoreName,Region,WarehouseID,City,State,Format,SizeSqFt,OpenDate,RegionManager
+S001,Brightwell Gurugram,North,W1,Gurugram,Haryana,Flagship,24200,2016-02-09,Rohit Malhotra
+S002,Brightwell New Delhi,North,W1,New Delhi,Delhi,Flagship,31700,2019-01-30,Rohit Malhotra
+S003,Brightwell Noida,North,W1,Noida,Uttar Pradesh,Standard,18100,2017-02-06,Rohit Malhotra
+S004,Brightwell Chandigarh,North,W1,Chandigarh,Chandigarh,Standard,13800,2016-08-13,Rohit Malhotra
+S005,Brightwell Jaipur,North,W1,Jaipur,Rajasthan,Standard,14700,2017-06-01,Rohit Malhotra
+S006,Brightwell Lucknow,North,W1,Lucknow,Uttar Pradesh,Standard,16400,2020-02-20,Rohit Malhotra
+S007,Brightwell Ludhiana,North,W1,Ludhiana,Punjab,Standard,13700,2018-03-29,Rohit Malhotra
+S008,Brightwell Dehradun,North,W1,Dehradun,Uttarakhand,Standard,18600,2019-06-28,Rohit Malhotra
+S009,Brightwell Chandigarh Express,North,W1,Chandigarh,Chandigarh,Express,8400,2024-03-29,Rohit Malhotra
+S010,Brightwell Noida Express,North,W1,Noida,Uttar Pradesh,Express,8200,2024-09-02,Rohit Malhotra
+S011,Brightwell Noida Express 2,North,W1,Noida,Uttar Pradesh,Express,8700,2023-10-07,Rohit Malhotra
+S012,Brightwell Chandigarh Express 2,North,W1,Chandigarh,Chandigarh,Express,7800,2023-05-03,Rohit Malhotra
+S013,Brightwell Chennai,South,W2,Chennai,Tamil Nadu,Flagship,34200,2020-06-01,Lakshmi Narayanan
+S014,Brightwell Bengaluru,South,W2,Bengaluru,Karnataka,Flagship,32900,2016-01-22,Lakshmi Narayanan
+S015,Brightwell Hyderabad,South,W2,Hyderabad,Telangana,Standard,18700,2018-01-12,Lakshmi Narayanan
+S016,Brightwell Kochi,South,W2,Kochi,Kerala,Standard,14600,2018-12-29,Lakshmi Narayanan
+S017,Brightwell Coimbatore,South,W2,Coimbatore,Tamil Nadu,Standard,19800,2016-04-08,Lakshmi Narayanan
+S018,Brightwell Mysuru,South,W2,Mysuru,Karnataka,Standard,19400,2020-07-24,Lakshmi Narayanan
+S019,Brightwell Visakhapatnam,South,W2,Visakhapatnam,Andhra Pradesh,Standard,13600,2021-04-17,Lakshmi Narayanan
+S020,Brightwell Madurai,South,W2,Madurai,Tamil Nadu,Standard,18100,2019-05-19,Lakshmi Narayanan
+S021,Brightwell Hyderabad Express,South,W2,Hyderabad,Telangana,Express,8800,2024-06-29,Lakshmi Narayanan
+S022,Brightwell Hyderabad Express 2,South,W2,Hyderabad,Telangana,Express,5700,2024-07-02,Lakshmi Narayanan
+S023,Brightwell Chennai Express,South,W2,Chennai,Tamil Nadu,Express,5600,2023-03-22,Lakshmi Narayanan
+S024,Brightwell Kochi Express,South,W2,Kochi,Kerala,Express,7400,2025-06-10,Lakshmi Narayanan
+S025,Brightwell Kolkata,East,W3,Kolkata,West Bengal,Flagship,31700,2018-10-01,Arindam Sen
+S026,Brightwell Bhubaneswar,East,W3,Bhubaneswar,Odisha,Flagship,25200,2018-04-01,Arindam Sen
+S027,Brightwell Patna,East,W3,Patna,Bihar,Standard,16600,2021-05-16,Arindam Sen
+S028,Brightwell Guwahati,East,W3,Guwahati,Assam,Standard,18200,2022-06-19,Arindam Sen
+S029,Brightwell Ranchi,East,W3,Ranchi,Jharkhand,Standard,15300,2021-03-07,Arindam Sen
+S030,Brightwell Siliguri,East,W3,Siliguri,West Bengal,Standard,16800,2019-06-24,Arindam Sen
+S031,Brightwell Durgapur,East,W3,Durgapur,West Bengal,Standard,13600,2018-12-10,Arindam Sen
+S032,Brightwell Cuttack,East,W3,Cuttack,Odisha,Standard,16600,2019-12-01,Arindam Sen
+S033,Brightwell Kolkata Express,East,W3,Kolkata,West Bengal,Express,8300,2024-09-10,Arindam Sen
+S034,Brightwell Patna Express,East,W3,Patna,Bihar,Express,6300,2024-10-21,Arindam Sen
+S035,Brightwell Patna Express 2,East,W3,Patna,Bihar,Express,8400,2023-06-09,Arindam Sen
+S036,Brightwell Patna Express 3,East,W3,Patna,Bihar,Express,5500,2023-07-05,Arindam Sen
+S037,Brightwell Mumbai,West,W4,Mumbai,Maharashtra,Flagship,26200,2016-12-20,Neha Kulkarni
+S038,Brightwell Pune,West,W4,Pune,Maharashtra,Flagship,26400,2020-02-23,Neha Kulkarni
+S039,Brightwell Ahmedabad,West,W4,Ahmedabad,Gujarat,Standard,17600,2017-08-21,Neha Kulkarni
+S040,Brightwell Surat,West,W4,Surat,Gujarat,Standard,17200,2018-11-17,Neha Kulkarni
+S041,Brightwell Nagpur,West,W4,Nagpur,Maharashtra,Standard,13200,2017-10-13,Neha Kulkarni
+S042,Brightwell Vadodara,West,W4,Vadodara,Gujarat,Standard,13500,2017-01-20,Neha Kulkarni
+S043,Brightwell Indore,West,W4,Indore,Madhya Pradesh,Standard,12800,2017-08-10,Neha Kulkarni
+S044,Brightwell Nashik,West,W4,Nashik,Maharashtra,Standard,18400,2019-07-28,Neha Kulkarni
+S045,Brightwell Pune Express,West,W4,Pune,Maharashtra,Express,7400,2024-03-31,Neha Kulkarni
+S046,Brightwell Pune Express 2,West,W4,Pune,Maharashtra,Express,5000,2024-03-06,Neha Kulkarni
+S047,Brightwell Pune Express 3,West,W4,Pune,Maharashtra,Express,6700,2023-02-22,Neha Kulkarni
+S048,Brightwell Ahmedabad Express,West,W4,Ahmedabad,Gujarat,Express,6900,2025-03-15,Neha Kulkarni

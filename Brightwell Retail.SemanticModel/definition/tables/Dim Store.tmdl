@@ -1,0 +1,114 @@
+table 'Dim Store'
+	lineageTag: 0654ef4b-1e46-4ccd-a7fd-659d02873997
+
+	column StoreID
+		dataType: string
+		lineageTag: 58f017eb-5774-4d7c-9170-8b0325671014
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreName
+		dataType: string
+		lineageTag: bc02c9dd-d8e3-4f7b-a09a-382a423b5d44
+		summarizeBy: none
+		sourceColumn: StoreName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 7eb3e00c-2612-4229-af6f-cf2ea0694d4e
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarehouseID
+		dataType: string
+		lineageTag: f74fe4bd-f25c-4150-850c-f8d8dda9c1b5
+		summarizeBy: none
+		sourceColumn: WarehouseID
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: e3683ec7-940a-40b9-9a98-8853a460a93b
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: b370a804-fb2a-4fb2-8717-465a8c0a39e4
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Format
+		dataType: string
+		lineageTag: 45084af6-9690-4e8f-af20-59eb407de468
+		summarizeBy: none
+		sourceColumn: Format
+
+		annotation SummarizationSetBy = Automatic
+
+	column SizeSqFt
+		dataType: int64
+		formatString: 0
+		lineageTag: 967d48f9-8c03-4f97-9d03-cdd18e3bc6cd
+		summarizeBy: none
+		sourceColumn: SizeSqFt
+
+		annotation SummarizationSetBy = Automatic
+
+	column OpenDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4f651e56-6645-4b15-9bce-caa6728cc16a
+		summarizeBy: none
+		sourceColumn: OpenDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RegionManager
+		dataType: string
+		lineageTag: 4ed15214-400a-40a4-bd65-162fa167120c
+		summarizeBy: none
+		sourceColumn: RegionManager
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsLFL
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d6003264-ac6b-4590-9a86-025aa4568574
+		summarizeBy: none
+		sourceColumn: IsLFL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Store' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "stores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {
+				        {"StoreID", type text}, {"StoreName", type text}, {"Region", type text}, {"WarehouseID", type text},
+				        {"City", type text}, {"State", type text}, {"Format", type text}, {"SizeSqFt", Int64.Type},
+				        {"OpenDate", type date}, {"RegionManager", type text}}, "en-US"),
+				    IsLFL = Table.AddColumn(Typed, "IsLFL", each [OpenDate] < #date(2024, 1, 1), type logical)
+				in
+				    IsLFL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

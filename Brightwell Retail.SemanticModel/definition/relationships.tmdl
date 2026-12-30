@@ -75,3 +75,7 @@ relationship 02791802-77c2-08ec-5378-b142e8d5e271
 	fromColumn: 'Fact Lab Tests'.LabID
 	toColumn: 'Dim Lab'.LabID
 
+relationship ccb2bc4f-4e0f-cdeb-20d4-3055ac1e3f27
+	fromColumn: 'Fact Sales'.StoreID
+	toColumn: 'Dim Store'.StoreID
+
