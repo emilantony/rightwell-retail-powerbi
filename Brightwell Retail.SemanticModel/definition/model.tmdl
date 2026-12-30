@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
-annotation PBI_QueryOrder = ["DataFolder","ReportDate","Dim Vendor","Dim Product","Dim Warehouse","Dim Lab","Dim Date","stg PO Lines","stg Goods Receipts","Fact Goods Receipts","Fact PO Lines","Fact Sales","Fact Inventory Snapshot","Fact Lab Tests","Dim Store"]
+annotation PBI_QueryOrder = ["DataFolder","ReportDate","Dim Vendor","Dim Product","Dim Warehouse","Dim Lab","Dim Date","stg PO Lines","stg Goods Receipts","Fact Goods Receipts","Fact PO Lines","Fact Sales","Fact Inventory Snapshot","Fact Lab Tests","Dim Store","Sales Targets"]
 
 ref table 'Dim Vendor'
 ref table 'Dim Product'
@@ -25,6 +25,7 @@ ref table 'Fact Inventory Snapshot'
 ref table 'Fact Lab Tests'
 ref table _Measures
 ref table 'Dim Store'
+ref table 'Sales Targets'
 
 ref cultureInfo en-IN
 

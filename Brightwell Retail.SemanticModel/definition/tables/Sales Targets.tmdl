@@ -1,0 +1,67 @@
+table 'Sales Targets'
+	lineageTag: 7473ec4c-99e5-44d3-b895-de02770c4b1d
+
+	column Category
+		dataType: string
+		lineageTag: 8db99bdd-1d73-4654-bc4a-0034a0e2bb12
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 80f20a08-e33b-4c1f-8a3c-ed1f7af6cb13
+		summarizeBy: none
+		sourceColumn: MonthDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column GrowthPlan
+		dataType: double
+		lineageTag: 6eb191e1-de75-43ec-954b-6df02e7b9fb5
+		summarizeBy: sum
+		sourceColumn: GrowthPlan
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Target
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: a0010968-3741-4a8b-8d7b-33cc1c33c75e
+		summarizeBy: sum
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition 'Sales Targets' = m
+		mode: import
+		source =
+				let
+				    Sales = Table.NestedJoin(#"Fact Sales", {"SKU"}, #"Dim Product", {"SKU"}, "P", JoinKind.LeftOuter),
+				    WithCat = Table.ExpandTableColumn(Sales, "P", {"Category"}),
+				    Y2024 = Table.SelectRows(WithCat, each Date.Year([Date]) = 2024),
+				    AddMonth = Table.AddColumn(Y2024, "MonthNo", each Date.Month([Date]), Int64.Type),
+				    Grouped = Table.Group(AddMonth, {"Category", "MonthNo"}, {{"Sales2024", each List.Sum([NetSales]), type number}}),
+				    Growth = Table.AddColumn(Grouped, "GrowthPlan", each
+				        if [Category] = "Footwear" then 0.50
+				        else if [Category] = "Clothing" then 0.35
+				        else if [Category] = "Kids" then 0.40
+				        else 0.45, type number),
+				    Target = Table.AddColumn(Growth, "Target", each Number.Round([Sales2024] * (1 + [GrowthPlan]), 0), Currency.Type),
+				    MonthDate = Table.AddColumn(Target, "MonthDate", each #date(2025, [MonthNo], 1), type date),
+				    Result = Table.SelectColumns(MonthDate, {"Category", "MonthDate", "GrowthPlan", "Target"})
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

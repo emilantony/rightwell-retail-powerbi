@@ -79,3 +79,7 @@ relationship ccb2bc4f-4e0f-cdeb-20d4-3055ac1e3f27
 	fromColumn: 'Fact Sales'.StoreID
 	toColumn: 'Dim Store'.StoreID
 
+relationship 66cc3346-48b9-774e-2d18-b6d3b73dd567
+	fromColumn: 'Sales Targets'.MonthDate
+	toColumn: 'Dim Date'.Date
+

@@ -422,6 +422,63 @@ table _Measures
 		displayFolder: Vendor
 		lineageTag: d8944c6f-a2e3-4aaf-af5f-e91608f10d1c
 
+	measure 'Sales Target' =
+			
+			CALCULATE ( SUM ( 'Sales Targets'[Target] ), TREATAS ( VALUES ( 'Dim Product'[Category] ), 'Sales Targets'[Category] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 85ad0e21-b373-4287-a71d-248789ae20b8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Sales' = CALCULATE ( [Net Sales], DATESYTD ( 'Dim Date'[Date] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 6871092e-13f8-47d6-949b-5c8aedfcc833
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Target' = CALCULATE ( [Sales Target], DATESYTD ( 'Dim Date'[Date] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 67165522-31c4-46d6-b36b-7a78d32715b3
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Achv %' = DIVIDE ( [YTD Sales], [YTD Target] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 68f8b28d-4f1e-418b-a99f-70b689ce2b26
+
+	measure 'MTD Sales' = CALCULATE ( [Net Sales], DATESMTD ( 'Dim Date'[Date] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 54e8ef0d-6e24-4dcc-bc58-728a6fdd8cdd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'MTD Target' = CALCULATE ( [Sales Target], DATESMTD ( 'Dim Date'[Date] ) )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 2e738e2f-153a-40dd-aa65-360a050c99a8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'MTD Achv %' = DIVIDE ( [MTD Sales], [MTD Target] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4f9190b4-12bb-44e7-ba49-2eeca4f4b602
+
+	measure 'MTD Gap' = [MTD Sales] - [MTD Target]
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 5c1a3774-22fd-45e5-8fec-2c9a20465056
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'MoM %' =
+			
+			VAR PrevMonth = CALCULATE ( [Net Sales], DATEADD ( DATESMTD ( 'Dim Date'[Date] ), -1, MONTH ) )
+			RETURN DIVIDE ( [MTD Sales] - PrevMonth, PrevMonth )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c3fb5258-4f35-4410-a6fd-2e6494f36c08
+
+	measure 'YoY Growth %' = [Net Sales YoY %]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fc75e328-4746-4c28-ae98-9aa5b9f2ee36
+
 	column Column
 		formatString: 0
 		lineageTag: a9516cb4-cb85-4356-8b5a-78e2d09da178

@@ -2,15 +2,13 @@
 // Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
 
 
+
 EVALUATE
-ROW (
-    "Stores", COUNTROWS ( 'Dim Store' ),
-    "LFL stores", CALCULATE ( COUNTROWS ( 'Dim Store' ), 'Dim Store'[IsLFL] = TRUE () ),
-    "PO lines", COUNTROWS ( 'Fact PO Lines' ),
-    "Sales rows", COUNTROWS ( 'Fact Sales' ),
-    "On-Time %", [On-Time %],
-    "Open PO Qty", [Open PO Qty],
-    "Overdue Open Qty", [Overdue Open Qty],
-    "Net sales 2025", CALCULATE ( [Net Sales], 'Dim Date'[Year] = 2025 ),
-    "GMROI 2025", CALCULATE ( [GMROI], 'Dim Date'[Year] = 2025 )
+CALCULATETABLE (
+    ROW (
+        "YTD sales", [YTD Sales], "YTD target", [YTD Target], "YTD Achv", [YTD Achv %],
+        "MTD sales", [MTD Sales], "MTD target", [MTD Target], "MTD Achv", [MTD Achv %],
+        "MTD gap", [MTD Gap], "MoM", [MoM %], "YoY", [YoY Growth %]
+    ),
+    'Dim Date'[Year] = 2025
 )

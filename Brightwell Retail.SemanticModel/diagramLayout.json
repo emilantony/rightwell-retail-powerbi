@@ -5,7 +5,7 @@
       "ordinal": 0,
       "scrollPosition": {
         "x": 0,
-        "y": 163.33333969116211
+        "y": 0
       },
       "nodes": [
         {
@@ -160,6 +160,19 @@
           "nodeLineageTag": "0654ef4b-1e46-4ccd-a7fd-659d02873997",
           "size": {
             "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1593.3226082545932,
+            "y": 201.13214725299702
+          },
+          "nodeIndex": "Sales Targets",
+          "nodeLineageTag": "7473ec4c-99e5-44d3-b895-de02770c4b1d",
+          "size": {
+            "height": 176,
             "width": 234
           },
           "zIndex": 0
