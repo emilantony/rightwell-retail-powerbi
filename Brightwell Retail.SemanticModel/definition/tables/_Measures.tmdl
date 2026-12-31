@@ -964,6 +964,127 @@ table _Measures
 		displayFolder: Display
 		lineageTag: 1220cd0a-bce3-4a25-a766-8b767b6dddbd
 
+	measure 'Net Sales Cr' = DIVIDE ( [Net Sales], 1e7 )
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		displayFolder: Sales
+		lineageTag: 9e5cf46e-b8ab-4210-95be-6c122bda8171
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Target Cr' = DIVIDE ( [Sales Target], 1e7 )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Sales
+		lineageTag: 24ea9e31-88a7-41b2-8329-c70a0922056f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Net Sales LY Cr' = DIVIDE ( CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) ), 1e7 )
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		displayFolder: Sales
+		lineageTag: 19e979cf-e980-4d01-8f63-04e3fabedc1f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Sales Bar Colour' = IF ( [Net Sales] >= [Sales Target], "#0EA5A4", "#E5484D" )
+		displayFolder: Sales
+		lineageTag: 9a0d5573-86df-48ac-a44f-d9b9b33942bd
+
+	measure 'Sales Chart Title' =
+			
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( 'Dim Date', 'Dim Date'[FYMonthNo], 'Dim Date'[Month] ),
+			        "@a", DIVIDE ( [Net Sales], [Sales Target] ),
+			        "@g", [Net Sales] - [Sales Target]
+			    )
+			VAR lastHit = MAXX ( FILTER ( t, [@a] >= 1 ), 'Dim Date'[FYMonthNo] )
+			VAR firstMiss = MINX ( FILTER ( t, 'Dim Date'[FYMonthNo] > lastHit && NOT ISBLANK ( [@a] ) ), 'Dim Date'[FYMonthNo] )
+			VAR mName = MAXX ( FILTER ( t, 'Dim Date'[FYMonthNo] = firstMiss ), 'Dim Date'[Month] )
+			VAR gapCr = SUMX ( FILTER ( t, 'Dim Date'[FYMonthNo] >= firstMiss ), [@g] ) / 1e7
+			RETURN
+			    IF (
+			        ISBLANK ( firstMiss ),
+			        "Ahead of plan in every month so far",
+			        "Ahead of plan until " & FORMAT ( DATE ( 2000, MOD ( firstMiss + 1, 12 ) + 1, 1 ), "mmmm" )
+			            & ", behind every month since " & mName & " (₹" & FORMAT ( ABS ( gapCr ), "#,0.0" ) & " Cr short)"
+			    )
+		displayFolder: Sales
+		lineageTag: 2f611d1b-c6d4-4b87-8af6-3ce67e337f74
+
+	measure 'Sales Share %' = DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALL ( 'Dim Store'[Region] ) ) )
+		formatString: 0%;-0%;0%
+		displayFolder: Stores
+		lineageTag: eb492bc6-0779-45eb-b7f3-ce813ee908ea
+
+	measure 'LFL Colour' = IF ( [LFL Growth %] >= 0.30, "#15803D", IF ( [LFL Growth %] >= 0.15, "#B45309", "#B91C1C" ) )
+		displayFolder: Stores
+		lineageTag: 1ccae95a-3d4d-410c-bd32-a3fa1f3bb0ab
+
+	measure 'Sq Ft Colour' = IF ( [Sales per Sq Ft] >= 7500, "#15803D", IF ( [Sales per Sq Ft] >= 6500, "#B45309", "#B91C1C" ) )
+		displayFolder: Stores
+		lineageTag: 88735b76-eb5d-4a25-b510-225bf396dbfd
+
+	measure 'Regions HTML' =
+			
+			VAR t =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( 'Dim Store'[Region] ), NOT ISBLANK ( [Net Sales] ) ),
+			        "@cr", [Net Sales Cr],
+			        "@sh", [Sales Share %],
+			        "@y", [YoY Growth %],
+			        "@l", [LFL Growth %],
+			        "@q", [Sales per Sq Ft]
+			    )
+			VAR maxSh = MAXX ( t, [@sh] )
+			VAR bestR = MAXX ( TOPN ( 1, t, [@q], DESC ), 'Dim Store'[Region] )
+			VAR slowR = MAXX ( TOPN ( 1, t, [@l], ASC ), 'Dim Store'[Region] )
+			VAR th = "padding:0 4px 7px;font-size:9px;font-weight:600;letter-spacing:0.6px;color:#64748B;border-bottom:1px solid #E2E8F0;white-space:nowrap;"
+			VAR td = "height:37px;padding:0 4px;border-bottom:1px solid #EEF2F7;white-space:nowrap;"
+			VAR pill = "display:inline-block;min-width:44px;text-align:center;border-radius:9px;padding:2px 0;font-size:10.5px;font-weight:700;"
+			VAR hdr =
+			    "<tr>"
+			    & "<th style='" & th & "text-align:left'>REGION</th>"
+			    & "<th style='" & th & "text-align:right'>₹ CR</th>"
+			    & "<th style='" & th & "text-align:left;padding-left:14px'>SHARE</th>"
+			    & "<th style='" & th & "text-align:right'>YOY</th>"
+			    & "<th style='" & th & "text-align:center'>LFL</th>"
+			    & "<th style='" & th & "text-align:center'>₹ / SQ FT</th>"
+			    & "</tr>"
+			VAR rws =
+			    CONCATENATEX (
+			        t,
+			        VAR lBg = IF ( [@l] >= 0.30, "#DCFCE7", IF ( [@l] >= 0.15, "#FEF3C7", "#FEE2E2" ) )
+			        VAR lTx = IF ( [@l] >= 0.30, "#15803D", IF ( [@l] >= 0.15, "#B45309", "#B91C1C" ) )
+			        VAR qBg = IF ( [@q] >= 7500, "#DCFCE7", IF ( [@q] >= 6500, "#FEF3C7", "#FEE2E2" ) )
+			        VAR qTx = IF ( [@q] >= 7500, "#15803D", IF ( [@q] >= 6500, "#B45309", "#B91C1C" ) )
+			        VAR yTx = IF ( [@y] >= 0, "#15803D", "#B91C1C" )
+			        VAR barW = FORMAT ( DIVIDE ( [@sh], maxSh ) * 100, "0", "en-US" )
+			        RETURN
+			            "<tr>"
+			            & "<td style='" & td & "font-weight:600'>" & 'Dim Store'[Region] & "</td>"
+			            & "<td style='" & td & "text-align:right'>" & FORMAT ( [@cr], "#,0.0" ) & "</td>"
+			            & "<td style='" & td & "padding-left:14px'><div style='display:flex;align-items:center;gap:6px'>"
+			            & "<div style='flex:1;height:6px;background:#EEF2F7;border-radius:3px;overflow:hidden'><div style='height:100%;width:" & barW & "%;background:#0EA5A4;border-radius:3px'></div></div>"
+			            & "<span style='width:26px;text-align:right;font-size:10.5px;color:#475569'>" & FORMAT ( [@sh], "0%" ) & "</span></div></td>"
+			            & "<td style='" & td & "text-align:right;color:" & yTx & "'>" & IF ( [@y] >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [@y] ), "0.0%" ) & "</td>"
+			            & "<td style='" & td & "text-align:center'><span style='" & pill & "background:" & lBg & ";color:" & lTx & "'>" & FORMAT ( [@l], "0.0%" ) & "</span></td>"
+			            & "<td style='" & td & "text-align:center'><span style='" & pill & "background:" & qBg & ";color:" & qTx & "'>₹" & FORMAT ( [@q], "#,0" ) & "</span></td>"
+			            & "</tr>",
+			        "",
+			        [@q], DESC
+			    )
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:10px 12px 4px;overflow:hidden'>"
+			& "<div style='font-size:15px;font-weight:600;color:#14253D;padding-left:4px'>Regions · FY YTD</div>"
+			& "<div style='font-size:11px;color:#475569;margin:2px 0 10px;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			& bestR & " earns most per sq ft. " & slowR & " has the slowest LFL growth</div>"
+			& "<table style='width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px;color:#14253D'>"
+			& "<colgroup><col style='width:17%'><col style='width:13%'><col style='width:26%'><col style='width:16%'><col style='width:14%'><col style='width:14%'></colgroup>"
+			& hdr & rws
+			& "</table></div>"
+		displayFolder: Display
+		lineageTag: 3c8f2a61-7d4e-4b9a-a0c5-6e1d2b7f9a43
+
 	column Column
 		formatString: 0
 		lineageTag: a9516cb4-cb85-4356-8b5a-78e2d09da178
