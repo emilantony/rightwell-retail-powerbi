@@ -4,7 +4,8 @@ Every name, code and number is made up. Nothing here comes from a real company.
 
 Usage:  python generate_data.py [output_folder]     (needs pandas, numpy)
 A fixed seed means the same files come out every run.
-Data covers 1 Jan 2024 to 31 Dec 2025. Currency is INR.
+Data covers 1 Apr 2023 to 31 Dec 2025: FY 2023-24 and FY 2024-25 in full, plus FY 2025-26 to date
+(Indian financial year, April to March). Currency is INR.
 """
 import sys
 from pathlib import Path
@@ -12,7 +13,8 @@ import numpy as np
 import pandas as pd
 
 SEED = 42
-START, END = pd.Timestamp("2024-01-01"), pd.Timestamp("2025-12-31")
+START, END = pd.Timestamp("2023-04-01"), pd.Timestamp("2025-12-31")
+ANCHOR = pd.Timestamp("2024-01-01")   # product launches are spread around this date
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(SEED)
@@ -73,11 +75,11 @@ for cat, (subs, pool, (lo, hi), cost_ratio, _) in CATS.items():
         mrp = int(round(rng.uniform(lo, hi) / 10) * 10 - 1)
         rows.append((f"SKU{n:04d}", cat, str(rng.choice(subs)), str(rng.choice(GENDER[cat])), mrp,
                      round(mrp * cost_ratio * rng.uniform(0.9, 1.1), 2), str(rng.choice(pool)),
-                     START + pd.Timedelta(days=int(rng.integers(-400, 500)))))
+                     ANCHOR + pd.Timedelta(days=int(rng.integers(-400, 500)))))
         n += 1
 products = pd.DataFrame(rows, columns=["SKU", "Category", "SubCategory", "Gender", "MRP", "UnitCost", "PrimaryVendorID", "LaunchDate"])
 products["ProductName"] = products["SubCategory"] + " " + products["SKU"].str[-4:]
-products.loc[products.LaunchDate > END - pd.Timedelta(days=120), "LaunchDate"] = START
+products.loc[products.LaunchDate > END - pd.Timedelta(days=120), "LaunchDate"] = ANCHOR
 # launch dates after start only for a few SKUs; keep the rest launched
 products["LaunchDate"] = products["LaunchDate"].clip(upper=pd.Timestamp("2025-03-01"))
 
@@ -131,7 +133,7 @@ for sku, wh in pairs:
         wk_days = pd.date_range(wk_end - pd.Timedelta(days=6), wk_end)
         wk_sold = 0
         for d in wk_days:
-            if d < launch:
+            if d < launch or d < START:
                 continue
             lam = base / 7 * SEASON[cat][d.month - 1] * (1.15 if d.dayofweek >= 5 else 0.95)
             u = int(rng.poisson(lam))

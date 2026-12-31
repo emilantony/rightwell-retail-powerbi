@@ -48,7 +48,7 @@ table 'Dim Date'
 		lineageTag: 1c8bbbb4-28da-4613-8329-af21844655b8
 		summarizeBy: none
 		sourceColumn: Month
-		sortByColumn: MonthNo
+		sortByColumn: FYMonthNo
 
 		changedProperty = SortByColumn
 
@@ -88,12 +88,49 @@ table 'Dim Date'
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column FYStartYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 581e51a6-d2a1-42a6-a89e-7a442d99fd73
+		summarizeBy: sum
+		sourceColumn: FYStartYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column FY
+		dataType: string
+		lineageTag: cf719f09-3466-4021-9a64-87ecdae18c1f
+		summarizeBy: none
+		sourceColumn: FY
+		sortByColumn: FYStartYear
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column FYMonthNo
+		dataType: int64
+		formatString: 0
+		lineageTag: d3039196-8e59-4867-9a1e-7eb05829a8f4
+		summarizeBy: sum
+		sourceColumn: FYMonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column FYQuarter
+		dataType: string
+		lineageTag: 2fe65551-a99d-4e5a-b3a6-683d0f205c79
+		summarizeBy: none
+		sourceColumn: FYQuarter
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'Dim Date' = m
 		mode: import
 		source =
 				let
-				    StartDate = #date(2024, 1, 1),
-				    EndDate = #date(2026, 1, 31),
+				    StartDate = #date(2023, 4, 1),
+				    EndDate = #date(2026, 3, 31),
 				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
 				    ToTable = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
 				    Typed = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
@@ -103,9 +140,13 @@ table 'Dim Date'
 				    Month = Table.AddColumn(MonthNo, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
 				    YearMonth = Table.AddColumn(Month, "YearMonth", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
 				    YearMonthNo = Table.AddColumn(YearMonth, "YearMonthNo", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
-				    WeekEnding = Table.AddColumn(YearMonthNo, "WeekEnding", each Date.EndOfWeek([Date], Day.Monday), type date)
+				    WeekEnding = Table.AddColumn(YearMonthNo, "WeekEnding", each Date.EndOfWeek([Date], Day.Monday), type date),
+				    FYStart = Table.AddColumn(WeekEnding, "FYStartYear", each if Date.Month([Date]) >= 4 then Date.Year([Date]) else Date.Year([Date]) - 1, Int64.Type),
+				    FY = Table.AddColumn(FYStart, "FY", each "FY " & Text.From([FYStartYear]) & "-" & Text.End(Text.From([FYStartYear] + 1), 2), type text),
+				    FYMonthNo = Table.AddColumn(FY, "FYMonthNo", each Number.Mod(Date.Month([Date]) + 8, 12) + 1, Int64.Type),
+				    FYQuarter = Table.AddColumn(FYMonthNo, "FYQuarter", each "Q" & Text.From(Number.RoundUp([FYMonthNo] / 3)), type text)
 				in
-				    WeekEnding
+				    FYQuarter
 
 	annotation PBI_NavigationStepName = Navigation
 

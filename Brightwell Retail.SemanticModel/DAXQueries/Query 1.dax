@@ -1,8 +1,16 @@
 // Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
 // Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
 
+
+
 EVALUATE
 CALCULATETABLE (
-    SUMMARIZECOLUMNS ( 'Dim Store'[Region], "Sales per sq ft", [Sales per Sq Ft], "LFL", [LFL Growth %] ),
-    'Dim Date'[Year] = 2025
+    ROW (
+        "Dates", CALCULATE ( COUNTROWS ( 'Dim Date' ), REMOVEFILTERS ( 'Dim Date' ) ),
+        "Sales rows", COUNTROWS ( 'Fact Sales' ), "Targets", COUNTROWS ( 'Sales Targets' ),
+        "YTD sales", [YTD Sales], "YTD Achv", [YTD Achv %], "YoY", [YoY Growth %],
+        "MTD Achv", [MTD Achv %], "LFL", [LFL Growth %], "Sales/sq ft", [Sales per Sq Ft],
+        "Open PO qty", [Open PO Qty], "Overdue qty", [Overdue Open Qty]
+    ),
+    'Dim Date'[FY] = "FY 2025-26", 'Dim Date'[Date] <= DATE ( 2025, 12, 31 )
 )

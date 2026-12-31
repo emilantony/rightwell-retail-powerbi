@@ -104,7 +104,7 @@ table 'Dim Store'
 				        {"StoreID", type text}, {"StoreName", type text}, {"Region", type text}, {"WarehouseID", type text},
 				        {"City", type text}, {"State", type text}, {"Format", type text}, {"SizeSqFt", Int64.Type},
 				        {"OpenDate", type date}, {"RegionManager", type text}}, "en-US"),
-				    IsLFL = Table.AddColumn(Typed, "IsLFL", each [OpenDate] < #date(2024, 1, 1), type logical)
+				        IsLFL = Table.AddColumn(Typed, "IsLFL", each [OpenDate] < #date(2024, 4, 1), type logical)
 				in
 				    IsLFL
 

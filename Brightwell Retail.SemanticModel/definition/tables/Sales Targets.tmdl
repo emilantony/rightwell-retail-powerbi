@@ -47,16 +47,16 @@ table 'Sales Targets'
 				let
 				    Sales = Table.NestedJoin(#"Fact Sales", {"SKU"}, #"Dim Product", {"SKU"}, "P", JoinKind.LeftOuter),
 				    WithCat = Table.ExpandTableColumn(Sales, "P", {"Category"}),
-				    Y2024 = Table.SelectRows(WithCat, each Date.Year([Date]) = 2024),
-				    AddMonth = Table.AddColumn(Y2024, "MonthNo", each Date.Month([Date]), Int64.Type),
-				    Grouped = Table.Group(AddMonth, {"Category", "MonthNo"}, {{"Sales2024", each List.Sum([NetSales]), type number}}),
+				    BaseFY = Table.SelectRows(WithCat, each [Date] >= #date(2024, 4, 1) and [Date] <= #date(2025, 3, 31)),
+				    AddMonth = Table.AddColumn(BaseFY, "BaseMonth", each Date.StartOfMonth([Date]), type date),
+				    Grouped = Table.Group(AddMonth, {"Category", "BaseMonth"}, {{"SalesLY", each List.Sum([NetSales]), type number}}),
 				    Growth = Table.AddColumn(Grouped, "GrowthPlan", each
 				        if [Category] = "Footwear" then 0.50
 				        else if [Category] = "Clothing" then 0.35
 				        else if [Category] = "Kids" then 0.40
 				        else 0.45, type number),
-				    Target = Table.AddColumn(Growth, "Target", each Number.Round([Sales2024] * (1 + [GrowthPlan]), 0), Currency.Type),
-				    MonthDate = Table.AddColumn(Target, "MonthDate", each #date(2025, [MonthNo], 1), type date),
+				    Target = Table.AddColumn(Growth, "Target", each Number.Round([SalesLY] * (1 + [GrowthPlan]), 0), Currency.Type),
+				    MonthDate = Table.AddColumn(Target, "MonthDate", each Date.AddYears([BaseMonth], 1), type date),
 				    Result = Table.SelectColumns(MonthDate, {"Category", "MonthDate", "GrowthPlan", "Target"})
 				in
 				    Result

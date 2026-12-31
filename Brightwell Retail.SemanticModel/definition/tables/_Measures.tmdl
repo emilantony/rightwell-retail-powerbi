@@ -431,14 +431,14 @@ table _Measures
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
-	measure 'YTD Sales' = CALCULATE ( [Net Sales], DATESYTD ( 'Dim Date'[Date] ) )
+	measure 'YTD Sales' = CALCULATE ( [Net Sales], DATESYTD ( 'Dim Date'[Date], "3/31" ) )
 		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
 		displayFolder: Sales
 		lineageTag: 6871092e-13f8-47d6-949b-5c8aedfcc833
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
-	measure 'YTD Target' = CALCULATE ( [Sales Target], DATESYTD ( 'Dim Date'[Date] ) )
+	measure 'YTD Target' = CALCULATE ( [Sales Target], DATESYTD ( 'Dim Date'[Date], "3/31" ) )
 		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
 		displayFolder: Sales
 		lineageTag: 67165522-31c4-46d6-b36b-7a78d32715b3
@@ -551,6 +551,418 @@ table _Measures
 		lineageTag: 0ded905c-a89e-4adb-b8f9-33c0a0690fbc
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Page Subtitle' = "MD & CEO, CFO · monthly · " & SELECTEDVALUE ( 'Dim Date'[FY] ) & " YTD to " & FORMAT ( [As Of Date], "mmm yyyy" )
+		lineageTag: b8dce95e-4171-47e8-88ea-6fe12c09302b
+
+	measure 'KPI YTD Sales HTML' = ```
+			
+			VAR v = [YTD Sales]
+			VAR ach = [YTD Achv %]
+			VAR yoy = [YoY Growth %]
+			VAR good = ach >= 1
+			VAR amber = ach >= 0.95
+			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
+			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
+			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", [Net Sales] )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR mn = MINX ( tt, [@s] )
+			VAR mx = MAXX ( tt, [@s] )
+			VAR X0 = 3
+			VAR StepX = 6.5
+			VAR TopY = 4
+			VAR BotY = 37
+			VAR pts =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			FORMAT ( X0 + ( 'Dim Date'[FYMonthNo] - 1 ) * StepX, "0.0", "en-US" ) & ","
+			            
+			& FORMAT ( BotY - DIVIDE ( [@s] - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" ),
+			        
+			" ", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR lm = MAXX ( tt, 'Dim Date'[FYMonthNo] )
+			VAR ls = MAXX ( FILTER ( tt, 'Dim Date'[FYMonthNo] = lm ), [@s] )
+			VAR lx = FORMAT ( X0 + ( lm - 1 ) * StepX, "0.0", "en-US" )
+			VAR ly = FORMAT ( BotY - DIVIDE ( ls - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" )
+			VAR spark =
+			    
+			"<svg width='80' height='40' viewBox='0 0 80 40'>"
+			    
+			& "<defs><linearGradient id='ytdg' x1='0' y1='0' x2='0' y2='1'>"
+			    
+			& "<stop offset='0' stop-color='#0EA5A4' stop-opacity='0.35'/><stop offset='1' stop-color='#0EA5A4' stop-opacity='0'/></linearGradient></defs>"
+			    
+			& "<polygon points='" & FORMAT ( X0, "0", "en-US" ) & ",40 " & pts & " " & lx & ",40' fill='url(#ytdg)'/>"
+			    
+			& "<polyline points='" & pts & "' fill='none' stroke='#0EA5A4' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			    
+			& "<circle cx='" & lx & "' cy='" & ly & "' r='3.2' fill='#0EA5A4' stroke='#fff' stroke-width='1.5'/>"
+			    
+			& "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & "YTD NET SALES" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & "₹" & FORMAT ( v / 1e7, "#,0.0" ) & " Cr" & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "YTD Achv " & FORMAT ( ach, "0%" ) & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "YoY " & IF ( yoy >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( yoy ), "0.0%" ) & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			```
+		displayFolder: Display
+		lineageTag: f5413b97-fd46-4c46-956a-e6e9fbbbee0f
+
+	measure 'KPI MTD Sales HTML' = ```
+			
+			VAR v = [MTD Sales]
+			VAR ach = [MTD Achv %]
+			VAR gap = [MTD Gap]
+			VAR good = ach >= 1
+			VAR amber = ach >= 0.95
+			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
+			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
+			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", DIVIDE ( [Net Sales], [Sales Target] ) )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR mn = MINX ( tt, [@s] )
+			VAR mx = MAXX ( tt, [@s] )
+			VAR X0 = 3
+			VAR StepX = 6.5
+			VAR TopY = 4
+			VAR BotY = 37
+			VAR pts =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			FORMAT ( X0 + ( 'Dim Date'[FYMonthNo] - 1 ) * StepX, "0.0", "en-US" ) & ","
+			            
+			& FORMAT ( BotY - DIVIDE ( [@s] - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" ),
+			        
+			" ", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR lm = MAXX ( tt, 'Dim Date'[FYMonthNo] )
+			VAR ls = MAXX ( FILTER ( tt, 'Dim Date'[FYMonthNo] = lm ), [@s] )
+			VAR lx = FORMAT ( X0 + ( lm - 1 ) * StepX, "0.0", "en-US" )
+			VAR ly = FORMAT ( BotY - DIVIDE ( ls - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" )
+			VAR spark =
+			    
+			"<svg width='80' height='40' viewBox='0 0 80 40'>"
+			    
+			& "<defs><linearGradient id='mtdg' x1='0' y1='0' x2='0' y2='1'>"
+			    
+			& "<stop offset='0' stop-color='#E5484D' stop-opacity='0.35'/><stop offset='1' stop-color='#E5484D' stop-opacity='0'/></linearGradient></defs>"
+			    
+			& "<polygon points='" & FORMAT ( X0, "0", "en-US" ) & ",40 " & pts & " " & lx & ",40' fill='url(#mtdg)'/>"
+			    
+			& "<polyline points='" & pts & "' fill='none' stroke='#E5484D' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			    
+			& "<circle cx='" & lx & "' cy='" & ly & "' r='3.2' fill='#E5484D' stroke='#fff' stroke-width='1.5'/>"
+			    
+			& "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & UPPER ( FORMAT ( MIN ( MAX ( 'Dim Date'[Date] ), [As Of Date] ), "mmmm" ) ) & " SALES" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & "₹" & FORMAT ( v / 1e7, "#,0.0" ) & " Cr" & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "MTD Achv " & FORMAT ( ach, "0%" ) & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "Gap " & IF ( gap < 0, "−₹", "+₹" ) & FORMAT ( ABS ( gap ) / 1e7, "#,0.0" ) & " Cr" & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			
+			```
+		displayFolder: Display
+		lineageTag: 84cb1ac3-b65f-4438-b00b-feddcaf8e33a
+
+	measure 'KPI LFL HTML' = ```
+			
+			VAR v = [LFL Growth %]
+			VAR n = CALCULATE ( COUNTROWS ( 'Dim Store' ), 'Dim Store'[IsLFL] = TRUE () )
+			VAR lastM = MONTH ( MIN ( MAX ( 'Dim Date'[Date] ), [As Of Date] ) )
+			VAR lastG = CALCULATE ( [LFL Growth %], 'Dim Date'[MonthNo] = lastM )
+			VAR good = v >= 0.30
+			VAR amber = v >= 0.15
+			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
+			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
+			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", [LFL Growth %] )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR mn = MINX ( tt, [@s] )
+			VAR mx = MAXX ( tt, [@s] )
+			VAR X0 = 3
+			VAR StepX = 6.5
+			VAR TopY = 4
+			VAR BotY = 37
+			VAR pts =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			FORMAT ( X0 + ( 'Dim Date'[FYMonthNo] - 1 ) * StepX, "0.0", "en-US" ) & ","
+			            
+			& FORMAT ( BotY - DIVIDE ( [@s] - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" ),
+			        
+			" ", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR lm = MAXX ( tt, 'Dim Date'[FYMonthNo] )
+			VAR ls = MAXX ( FILTER ( tt, 'Dim Date'[FYMonthNo] = lm ), [@s] )
+			VAR lx = FORMAT ( X0 + ( lm - 1 ) * StepX, "0.0", "en-US" )
+			VAR ly = FORMAT ( BotY - DIVIDE ( ls - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" )
+			VAR spark =
+			    
+			"<svg width='80' height='40' viewBox='0 0 80 40'>"
+			    
+			& "<defs><linearGradient id='lflg' x1='0' y1='0' x2='0' y2='1'>"
+			    
+			& "<stop offset='0' stop-color='#16A34A' stop-opacity='0.35'/><stop offset='1' stop-color='#16A34A' stop-opacity='0'/></linearGradient></defs>"
+			    
+			& "<polygon points='" & FORMAT ( X0, "0", "en-US" ) & ",40 " & pts & " " & lx & ",40' fill='url(#lflg)'/>"
+			    
+			& "<polyline points='" & pts & "' fill='none' stroke='#16A34A' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			    
+			& "<circle cx='" & lx & "' cy='" & ly & "' r='3.2' fill='#16A34A' stroke='#fff' stroke-width='1.5'/>"
+			    
+			& "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & "LIKE-FOR-LIKE GROWTH" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & FORMAT ( v, "0.0%" ) & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & n & " LFL stores" & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & FORMAT ( DATE ( 2000, lastM, 1 ), "mmm" ) & " only " & IF ( lastG >= 0, "+", "" ) & FORMAT ( lastG, "0.0%" ) & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			```
+		displayFolder: Display
+		lineageTag: 10ea904d-b0e0-4044-8aae-c92f4d66c13a
+
+	measure 'KPI Sales per Sq Ft HTML' = ```
+			
+			VAR v = [Sales per Sq Ft]
+			VAR py = CALCULATE ( [Sales per Sq Ft], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+			VAR chg = DIVIDE ( v - py, py )
+			VAR col = "#2F80ED"
+			VAR bg = "#DBEAFE"
+			VAR tx = "#1D4ED8"
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", [Sales per Sq Ft] )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR mn = MINX ( tt, [@s] )
+			VAR mx = MAXX ( tt, [@s] )
+			VAR X0 = 3
+			VAR StepX = 6.5
+			VAR TopY = 4
+			VAR BotY = 37
+			VAR pts =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			FORMAT ( X0 + ( 'Dim Date'[FYMonthNo] - 1 ) * StepX, "0.0", "en-US" ) & ","
+			            
+			& FORMAT ( BotY - DIVIDE ( [@s] - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" ),
+			        
+			" ", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR lm = MAXX ( tt, 'Dim Date'[FYMonthNo] )
+			VAR ls = MAXX ( FILTER ( tt, 'Dim Date'[FYMonthNo] = lm ), [@s] )
+			VAR lx = FORMAT ( X0 + ( lm - 1 ) * StepX, "0.0", "en-US" )
+			VAR ly = FORMAT ( BotY - DIVIDE ( ls - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" )
+			VAR spark =
+			    
+			"<svg width='80' height='40' viewBox='0 0 80 40'>"
+			    
+			& "<defs><linearGradient id='psfg' x1='0' y1='0' x2='0' y2='1'>"
+			    
+			& "<stop offset='0' stop-color='#2F80ED' stop-opacity='0.35'/><stop offset='1' stop-color='#2F80ED' stop-opacity='0'/></linearGradient></defs>"
+			    
+			& "<polygon points='" & FORMAT ( X0, "0", "en-US" ) & ",40 " & pts & " " & lx & ",40' fill='url(#psfg)'/>"
+			    
+			& "<polyline points='" & pts & "' fill='none' stroke='#2F80ED' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			    
+			& "<circle cx='" & lx & "' cy='" & ly & "' r='3.2' fill='#2F80ED' stroke='#fff' stroke-width='1.5'/>"
+			    
+			& "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & "SALES PER SQ FT" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & "₹" & FORMAT ( v, "#,0" ) & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "YoY " & IF ( chg >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( chg ), "0.0%" ) & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "per year, all stores" & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			
+			```
+		displayFolder: Display
+		lineageTag: 314515af-a58a-4644-8a47-111ae925ecc5
+
+	measure 'KPI Margin HTML' = ```
+			
+			VAR v = [Gross Margin %]
+			VAR g = [GMROI]
+			VAR gpy = CALCULATE ( [GMROI], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+			VAR good = v >= 0.44
+			VAR amber = v >= 0.40
+			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
+			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
+			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", [Gross Margin %] )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR avgM = AVERAGEX ( tt, [@s] )
+			VAR baseM = 0.30
+			VAR mx = MAXX ( tt, [@s] )
+			VAR bars =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			VAR h = DIVIDE ( [@s] - baseM, mx - baseM ) * 34
+			        
+			RETURN
+			            
+			"<rect x='" & FORMAT ( 2 + ( 'Dim Date'[FYMonthNo] - 1 ) * 6.5, "0.0", "en-US" )
+			            
+			& "' y='" & FORMAT ( 38 - h, "0.0", "en-US" )
+			            
+			& "' width='4.5' height='" & FORMAT ( h, "0.0", "en-US" )
+			            
+			& "' rx='1' fill='" & IF ( [@s] < avgM - 0.03, "#F59E0B", "#0EA5A4" ) & "'/>",
+			        
+			"", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR spark = "<svg width='80' height='40' viewBox='0 0 80 40'>" & bars & "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & "GROSS MARGIN" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & FORMAT ( v, "0.0%" ) & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "GMROI " & FORMAT ( g, "0.00" ) & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "GMROI " & IF ( g >= gpy, "▲", "▼" ) & " from " & FORMAT ( gpy, "0.00" ) & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			
+			```
+		displayFolder: Display
+		lineageTag: ce2d181c-5e02-491f-93b4-4e5f4f14273f
+
+	measure 'Stock Days' = [Weeks of Cover] * 7
+		lineageTag: 8b2e0f32-ab22-4295-9ecd-dced6d51603b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'KPI Stock HTML' = ```
+			
+			VAR v = [Stock Days]
+			VAR ins = [In-Stock %]
+			VAR invVal = [Inventory Value]
+			VAR good = v <= 100 && ins >= 0.97
+			VAR amber = v <= 120 && ins >= 0.95
+			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
+			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
+			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
+			VAR t = ADDCOLUMNS ( VALUES ( 'Dim Date'[FYMonthNo] ), "@s", [Stock Days] )
+			VAR tt = FILTER ( t, NOT ISBLANK ( [@s] ) )
+			VAR mn = MINX ( tt, [@s] )
+			VAR mx = MAXX ( tt, [@s] )
+			VAR X0 = 3
+			VAR StepX = 6.5
+			VAR TopY = 4
+			VAR BotY = 37
+			VAR pts =
+			    
+			CONCATENATEX (
+			        
+			tt,
+			        
+			FORMAT ( X0 + ( 'Dim Date'[FYMonthNo] - 1 ) * StepX, "0.0", "en-US" ) & ","
+			            
+			& FORMAT ( BotY - DIVIDE ( [@s] - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" ),
+			        
+			" ", 'Dim Date'[FYMonthNo], ASC
+			    
+			)
+			VAR lm = MAXX ( tt, 'Dim Date'[FYMonthNo] )
+			VAR ls = MAXX ( FILTER ( tt, 'Dim Date'[FYMonthNo] = lm ), [@s] )
+			VAR lx = FORMAT ( X0 + ( lm - 1 ) * StepX, "0.0", "en-US" )
+			VAR ly = FORMAT ( BotY - DIVIDE ( ls - mn, mx - mn ) * ( BotY - TopY ), "0.0", "en-US" )
+			VAR spark =
+			    
+			"<svg width='80' height='40' viewBox='0 0 80 40'>"
+			    
+			& "<defs><linearGradient id='stkg' x1='0' y1='0' x2='0' y2='1'>"
+			    
+			& "<stop offset='0' stop-color='#8B5CF6' stop-opacity='0.35'/><stop offset='1' stop-color='#8B5CF6' stop-opacity='0'/></linearGradient></defs>"
+			    
+			& "<polygon points='" & FORMAT ( X0, "0", "en-US" ) & ",40 " & pts & " " & lx & ",40' fill='url(#stkg)'/>"
+			    
+			& "<polyline points='" & pts & "' fill='none' stroke='#8B5CF6' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>"
+			    
+			& "<circle cx='" & lx & "' cy='" & ly & "' r='3.2' fill='#8B5CF6' stroke='#fff' stroke-width='1.5'/>"
+			    
+			& "</svg>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:4px 6px 2px 6px;overflow:hidden'>"
+			& "<div style='display:flex;align-items:center;gap:6px'>"
+			&   "<span style='width:8px;height:8px;border-radius:50%;background:" & col & "'></span>"
+			&   "<span style='font-size:9.5px;letter-spacing:1.1px;color:#475569;font-weight:600;white-space:nowrap'>" & "STOCK DAYS" & "</span>"
+			& "</div>"
+			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & FORMAT ( v, "0" ) & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
+			&   "<div style='white-space:nowrap'>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "In-stock " & FORMAT ( ins, "0.0%" ) & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "₹" & FORMAT ( invVal / 1e7, "#,0.0" ) & " Cr on hand" & "</div>"
+			&   "</div>"
+			&   spark
+			& "</div>"
+			& "</div>"
+			
+			```
+		displayFolder: Display
+		lineageTag: 1220cd0a-bce3-4a25-a766-8b767b6dddbd
 
 	column Column
 		formatString: 0
