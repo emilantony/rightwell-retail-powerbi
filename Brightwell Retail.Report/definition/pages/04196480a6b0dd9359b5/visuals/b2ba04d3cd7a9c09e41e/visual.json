@@ -82,6 +82,32 @@
             }
           }
         }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Like-for-like growth: sales growth against the same period last year, for the 41 stores open before 1 April 2024. It removes the effect of new openings. Green at 5% or more (ahead of inflation), amber at 0–5% (growing, but not in real terms), red below 0% (shrinking). The footer shows the latest month only.'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true

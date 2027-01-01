@@ -500,7 +500,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net sales vs target, ₹ Cr · orange tick = target · dashed = last year'"
+                  "Value": "'Net Sales vs Target, ₹ Cr · Orange Dash = Target · Dashed Line = Last Year'"
                 }
               }
             },

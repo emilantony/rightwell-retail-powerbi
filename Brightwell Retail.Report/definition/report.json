@@ -126,6 +126,51 @@
       "type": "RegisteredResources",
       "items": [
         {
+          "name": "01_executive_active34218001028183753.svg",
+          "path": "01_executive_active34218001028183753.svg",
+          "type": "Image"
+        },
+        {
+          "name": "02_sales_stores23164387491355488.svg",
+          "path": "02_sales_stores23164387491355488.svg",
+          "type": "Image"
+        },
+        {
+          "name": "03_business_review59116948457493653.svg",
+          "path": "03_business_review59116948457493653.svg",
+          "type": "Image"
+        },
+        {
+          "name": "04_vendor_scorecard68403701940336661.svg",
+          "path": "04_vendor_scorecard68403701940336661.svg",
+          "type": "Image"
+        },
+        {
+          "name": "05_vendor_risk43640973324633220.svg",
+          "path": "05_vendor_risk43640973324633220.svg",
+          "type": "Image"
+        },
+        {
+          "name": "06_inventory60689756225350151.svg",
+          "path": "06_inventory60689756225350151.svg",
+          "type": "Image"
+        },
+        {
+          "name": "07_inbound03334728705351796.svg",
+          "path": "07_inbound03334728705351796.svg",
+          "type": "Image"
+        },
+        {
+          "name": "08_quality52718263599159566.svg",
+          "path": "08_quality52718263599159566.svg",
+          "type": "Image"
+        },
+        {
+          "name": "09_about29779218535629372.svg",
+          "path": "09_about29779218535629372.svg",
+          "type": "Image"
+        },
+        {
           "name": "Brightwell_Exec_Light8430368780124109.json",
           "path": "Brightwell_Exec_Light8430368780124109.json",
           "type": "CustomTheme"

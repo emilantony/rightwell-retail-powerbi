@@ -82,6 +82,32 @@
             }
           }
         }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Gross margin = (net sales − cost of goods) ÷ net sales. The chip shows the change against the same months last year in basis points (100 bps = 1 percentage point). Green if flat or up (down less than 10 bps), amber if down 10–50 bps, red if down more than 50 bps. GMROI = gross margin in ₹ ÷ average inventory value at cost. Amber columns are sale months.'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true

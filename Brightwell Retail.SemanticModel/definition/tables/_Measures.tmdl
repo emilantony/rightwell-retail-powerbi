@@ -700,8 +700,8 @@ table _Measures
 			VAR n = CALCULATE ( COUNTROWS ( 'Dim Store' ), 'Dim Store'[IsLFL] = TRUE () )
 			VAR lastM = MONTH ( MIN ( MAX ( 'Dim Date'[Date] ), [As Of Date] ) )
 			VAR lastG = CALCULATE ( [LFL Growth %], 'Dim Date'[MonthNo] = lastM )
-			VAR good = v >= 0.30
-			VAR amber = v >= 0.15
+			VAR good = v >= 0.05
+			VAR amber = v >= 0
 			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
 			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
 			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
@@ -837,8 +837,10 @@ table _Measures
 			VAR v = [Gross Margin %]
 			VAR g = [GMROI]
 			VAR gpy = CALCULATE ( [GMROI], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
-			VAR good = v >= 0.44
-			VAR amber = v >= 0.40
+			VAR vpy = CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) )
+			VAR bpsChg = ROUND ( ( v - vpy ) * 10000, 0 )
+			VAR good = bpsChg >= -10
+			VAR amber = bpsChg >= -50
 			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
 			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
 			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
@@ -878,8 +880,8 @@ table _Measures
 			& "<div style='font-size:24px;font-weight:700;color:#14253D;line-height:1.15;margin:6px 0 6px'>" & FORMAT ( v, "0.0%" ) & "</div>"
 			& "<div style='display:flex;justify-content:space-between;align-items:flex-end'>"
 			&   "<div style='white-space:nowrap'>"
-			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & "GMROI " & FORMAT ( g, "0.00" ) & "</span>"
-			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "GMROI " & IF ( g >= gpy, "▲", "▼" ) & " from " & FORMAT ( gpy, "0.00" ) & "</div>"
+			&     "<span style='display:inline-block;background:" & bg & ";color:" & tx & ";border-radius:9px;padding:1px 8px;font-size:10px;font-weight:700'>" & IF ( bpsChg >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( bpsChg ), "0" ) & " bps vs LY" & "</span>"
+			&     "<div style='font-size:10.5px;color:#475569;margin-top:6px'>" & "GMROI " & FORMAT ( g, "0.00" ) & IF ( g >= gpy, " ▲", " ▼" ) & " from " & FORMAT ( gpy, "0.00" ) & "</div>"
 			&   "</div>"
 			&   spark
 			& "</div>"
@@ -899,8 +901,8 @@ table _Measures
 			VAR v = [Stock Days]
 			VAR ins = [In-Stock %]
 			VAR invVal = [Inventory Value]
-			VAR good = v <= 100 && ins >= 0.97
-			VAR amber = v <= 120 && ins >= 0.95
+			VAR good = v <= 80 && ins >= 0.97
+			VAR amber = v <= 100 && ins >= 0.95
 			VAR col = IF ( good, "#16A34A", IF ( amber, "#F59E0B", "#E5484D" ) )
 			VAR bg = IF ( good, "#DCFCE7", IF ( amber, "#FEF3C7", "#FEE2E2" ) )
 			VAR tx = IF ( good, "#15803D", IF ( amber, "#B45309", "#B91C1C" ) )
@@ -1016,7 +1018,7 @@ table _Measures
 		displayFolder: Stores
 		lineageTag: eb492bc6-0779-45eb-b7f3-ce813ee908ea
 
-	measure 'LFL Colour' = IF ( [LFL Growth %] >= 0.30, "#15803D", IF ( [LFL Growth %] >= 0.15, "#B45309", "#B91C1C" ) )
+	measure 'LFL Colour' = IF ( [LFL Growth %] >= 0.05, "#15803D", IF ( [LFL Growth %] >= 0, "#B45309", "#B91C1C" ) )
 		displayFolder: Stores
 		lineageTag: 1ccae95a-3d4d-410c-bd32-a3fa1f3bb0ab
 
@@ -1053,8 +1055,8 @@ table _Measures
 			VAR rws =
 			    CONCATENATEX (
 			        t,
-			        VAR lBg = IF ( [@l] >= 0.30, "#DCFCE7", IF ( [@l] >= 0.15, "#FEF3C7", "#FEE2E2" ) )
-			        VAR lTx = IF ( [@l] >= 0.30, "#15803D", IF ( [@l] >= 0.15, "#B45309", "#B91C1C" ) )
+			        VAR lBg = IF ( [@l] >= 0.05, "#DCFCE7", IF ( [@l] >= 0, "#FEF3C7", "#FEE2E2" ) )
+			        VAR lTx = IF ( [@l] >= 0.05, "#15803D", IF ( [@l] >= 0, "#B45309", "#B91C1C" ) )
 			        VAR qBg = IF ( [@q] >= 7500, "#DCFCE7", IF ( [@q] >= 6500, "#FEF3C7", "#FEE2E2" ) )
 			        VAR qTx = IF ( [@q] >= 7500, "#15803D", IF ( [@q] >= 6500, "#B45309", "#B91C1C" ) )
 			        VAR yTx = IF ( [@y] >= 0, "#15803D", "#B91C1C" )
@@ -1084,6 +1086,179 @@ table _Measures
 			& "</table></div>"
 		displayFolder: Display
 		lineageTag: 3c8f2a61-7d4e-4b9a-a0c5-6e1d2b7f9a43
+
+	measure 'Category Scorecard HTML' =
+			
+			VAR t =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( 'Dim Product'[Category] ), NOT ISBLANK ( [YTD Sales] ) ),
+			        "@s", [YTD Sales],
+			        "@tg", [YTD Target],
+			        "@a", [YTD Achv %],
+			        "@y", [YoY Growth %],
+			        "@m", [Gross Margin %],
+			        "@mb", ROUND ( ( [Gross Margin %] - CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) ) ) * 10000, 0 ),
+			        "@d", [Stock Days]
+			    )
+			VAR behindN = COUNTROWS ( FILTER ( t, [@a] < 1 ) )
+			VAR catN = COUNTROWS ( t )
+			VAR worstC = MAXX ( TOPN ( 1, t, [@a], ASC ), 'Dim Product'[Category] )
+			VAR worstA = MINX ( t, [@a] )
+			VAR bestC = MAXX ( TOPN ( 1, t, [@a], DESC ), 'Dim Product'[Category] )
+			VAR subT =
+			    IF (
+			        behindN = 0,
+			        "Every category is ahead of plan YTD. " & bestC & " leads",
+			        behindN & " of " & catN & " categories are behind plan YTD. " & worstC & " is furthest behind at " & FORMAT ( worstA, "0%" )
+			    )
+			VAR th = "padding:0 6px 6px;font-size:9px;font-weight:600;letter-spacing:0.6px;color:#64748B;border-bottom:1px solid #E2E8F0;white-space:nowrap;"
+			VAR td = "height:25px;padding:0 6px;border-bottom:1px solid #EEF2F7;white-space:nowrap;"
+			VAR pill = "display:inline-block;min-width:40px;text-align:center;border-radius:9px;padding:1px 0;font-size:10.5px;font-weight:700;"
+			VAR hdr =
+			    "<tr>"
+			    & "<th style='" & th & "text-align:left'>CATEGORY</th>"
+			    & "<th style='" & th & "text-align:right'>YTD ₹ CR</th>"
+			    & "<th style='" & th & "text-align:right'>TARGET ₹ CR</th>"
+			    & "<th style='" & th & "text-align:left;padding-left:16px'>YTD ACHV %</th>"
+			    & "<th style='" & th & "text-align:right'>YOY GROWTH</th>"
+			    & "<th style='" & th & "text-align:center'>GROSS MARGIN · BPS VS LY</th>"
+			    & "<th style='" & th & "text-align:center'>STOCK DAYS</th>"
+			    & "</tr>"
+			VAR rws =
+			    CONCATENATEX (
+			        t,
+			        VAR cat = 'Dim Product'[Category]
+			        VAR dot = SWITCH ( cat, "Clothing", "#2F80ED", "Footwear", "#0EA5A4", "Home", "#F97316", "Accessories", "#8B5CF6", "Kids", "#EC4899", "#94A3B8" )
+			        VAR aCol = IF ( [@a] >= 1, "#16A34A", IF ( [@a] >= 0.95, "#F59E0B", "#E5484D" ) )
+			        VAR aBg = IF ( [@a] >= 1, "#DCFCE7", IF ( [@a] >= 0.95, "#FEF3C7", "#FEE2E2" ) )
+			        VAR aTx = IF ( [@a] >= 1, "#15803D", IF ( [@a] >= 0.95, "#B45309", "#B91C1C" ) )
+			        VAR mBg = IF ( [@mb] >= -10, "#DCFCE7", IF ( [@mb] >= -50, "#FEF3C7", "#FEE2E2" ) )
+			        VAR mTx = IF ( [@mb] >= -10, "#15803D", IF ( [@mb] >= -50, "#B45309", "#B91C1C" ) )
+			        VAR dBg = IF ( [@d] <= 80, "#DCFCE7", IF ( [@d] <= 100, "#FEF3C7", "#FEE2E2" ) )
+			        VAR dTx = IF ( [@d] <= 80, "#15803D", IF ( [@d] <= 100, "#B45309", "#B91C1C" ) )
+			        VAR yTx = IF ( [@y] >= 0, "#15803D", "#B91C1C" )
+			        VAR barW = FORMAT ( MIN ( [@a], 1.2 ) / 1.2 * 100, "0", "en-US" )
+			        RETURN
+			            "<tr>"
+			            & "<td style='" & td & "font-weight:600'><span style='display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:" & dot & "'></span>" & cat & "</td>"
+			            & "<td style='" & td & "text-align:right;font-weight:600'>" & FORMAT ( [@s] / 1e7, "#,0.0" ) & "</td>"
+			            & "<td style='" & td & "text-align:right;color:#475569'>" & FORMAT ( [@tg] / 1e7, "#,0.0" ) & "</td>"
+			            & "<td style='" & td & "padding-left:16px'><div style='display:flex;align-items:center;gap:8px'>"
+			            & "<div style='position:relative;flex:1;height:6px;background:#EEF2F7;border-radius:3px'>"
+			            & "<div style='height:100%;width:" & barW & "%;background:" & aCol & ";border-radius:3px'></div>"
+			            & "<div style='position:absolute;left:83.3%;top:-3px;width:2px;height:12px;background:#14253D'></div></div>"
+			            & "<span style='" & pill & "background:" & aBg & ";color:" & aTx & "'>" & FORMAT ( [@a], IF ( [@a] < 1 && [@a] >= 0.995, "0.0%", "0%" ) ) & "</span></div></td>"
+			            & "<td style='" & td & "text-align:right;color:" & yTx & "'>" & IF ( [@y] >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [@y] ), "0.0%" ) & "</td>"
+			            & "<td style='" & td & "text-align:center'><span style='" & pill & "background:" & mBg & ";color:" & mTx & "'>" & FORMAT ( [@m], "0.0%" ) & "</span><span style='font-size:10px;color:#64748B;margin-left:5px'>" & IF ( [@mb] >= 0, "▲", "▼" ) & FORMAT ( ABS ( [@mb] ), "0" ) & "</span></td>"
+			            & "<td style='" & td & "text-align:center'><span style='" & pill & "background:" & dBg & ";color:" & dTx & "'>" & FORMAT ( [@d], "0" ) & " d</span></td>"
+			            & "</tr>",
+			        "",
+			        [@s], DESC
+			    )
+			VAR totA = [YTD Achv %]
+			VAR totY = [YoY Growth %]
+			VAR totB = ROUND ( ( [Gross Margin %] - CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Dim Date'[Date] ) ) ) * 10000, 0 )
+			VAR tt = "height:26px;padding:0 6px;border-top:1.5px solid #CBD5E1;white-space:nowrap;font-weight:700;"
+			VAR totRow =
+			    "<tr>"
+			    & "<td style='" & tt & "'>Total</td>"
+			    & "<td style='" & tt & "text-align:right'>" & FORMAT ( [YTD Sales] / 1e7, "#,0.0" ) & "</td>"
+			    & "<td style='" & tt & "text-align:right'>" & FORMAT ( [YTD Target] / 1e7, "#,0.0" ) & "</td>"
+			    & "<td style='" & tt & "padding-left:16px;color:" & IF ( totA >= 1, "#15803D", IF ( totA >= 0.95, "#B45309", "#B91C1C" ) ) & "'>" & FORMAT ( totA, IF ( totA < 1 && totA >= 0.995, "0.0%", "0%" ) ) & "</td>"
+			    & "<td style='" & tt & "text-align:right;color:" & IF ( totY >= 0, "#15803D", "#B91C1C" ) & "'>" & IF ( totY >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( totY ), "0.0%" ) & "</td>"
+			    & "<td style='" & tt & "text-align:center'>" & FORMAT ( [Gross Margin %], "0.0%" ) & "<span style='font-size:10px;color:#64748B;margin-left:5px'>" & IF ( totB >= 0, "▲", "▼" ) & FORMAT ( ABS ( totB ), "0" ) & "</span></td>"
+			    & "<td style='" & tt & "text-align:center'>" & FORMAT ( [Stock Days], "0" ) & " d</td>"
+			    & "</tr>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;padding:10px 12px 2px;overflow:hidden'>"
+			& "<div style='font-size:15px;font-weight:600;color:#14253D;padding-left:6px'>Categories · FY YTD</div>"
+			& "<div style='font-size:11px;color:#475569;margin:2px 0 8px;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & subT & " · bar marker = target</div>"
+			& "<table style='width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px;color:#14253D'>"
+			& "<colgroup><col style='width:15%'><col style='width:11%'><col style='width:11%'><col style='width:21%'><col style='width:13%'><col style='width:17%'><col style='width:12%'></colgroup>"
+			& hdr & rws & totRow
+			& "</table></div>"
+		displayFolder: Display
+		lineageTag: 6b2d9e14-3a7c-4f85-b1e0-9c4a7d2f8e51
+
+	measure 'Exec Decisions HTML' =
+			
+			VAR mt =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( 'Dim Date', 'Dim Date'[FYMonthNo], 'Dim Date'[Month] ),
+			        "@a", DIVIDE ( [Net Sales], [Sales Target] ),
+			        "@g", [Net Sales] - [Sales Target]
+			    )
+			VAR lastHit = MAXX ( FILTER ( mt, [@a] >= 1 ), 'Dim Date'[FYMonthNo] )
+			VAR firstMiss = MINX ( FILTER ( mt, 'Dim Date'[FYMonthNo] > lastHit && NOT ISBLANK ( [@a] ) ), 'Dim Date'[FYMonthNo] )
+			VAR missName = MAXX ( FILTER ( mt, 'Dim Date'[FYMonthNo] = firstMiss ), 'Dim Date'[Month] )
+			VAR gapCr = ABS ( SUMX ( FILTER ( mt, 'Dim Date'[FYMonthNo] >= firstMiss ), [@g] ) ) / 1e7
+			VAR ct =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( 'Dim Product'[Category] ), NOT ISBLANK ( [YTD Sales] ) ),
+			        "@ca", [YTD Achv %]
+			    )
+			VAR lagCats = CONCATENATEX ( TOPN ( 2, FILTER ( ct, [@ca] < 1 ), [@ca], ASC ), 'Dim Product'[Category], " and ", [@ca], ASC )
+			VAR st =
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( 'Dim Store', 'Dim Store'[StoreName], 'Dim Store'[Format] ),
+			            "@q", [Sales per Sq Ft]
+			        ),
+			        NOT ISBLANK ( [@q] )
+			    )
+			VAR low5 = TOPN ( 5, st, [@q], ASC )
+			VAR flagN = COUNTROWS ( FILTER ( low5, 'Dim Store'[Format] = "Flagship" ) )
+			VAR lowName = MAXX ( TOPN ( 1, st, [@q], ASC ), 'Dim Store'[StoreName] )
+			VAR lowQ = MINX ( st, [@q] )
+			VAR odv = [Overdue PO Value]
+			VAR odTxt = IF ( odv >= 1e7, "₹" & FORMAT ( odv / 1e7, "#,0.0" ) & " Cr", "₹" & FORMAT ( odv / 1e5, "#,0.0" ) & " L" )
+			VAR soN = [Stock-outs Waiting on Late PO]
+			VAR vt =
+			    FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( 'Dim Vendor'[VendorName] ), 'Dim Vendor'[VendorTier] = "A" ),
+			            "@o", [OTIF %]
+			        ),
+			        NOT ISBLANK ( [@o] ) && [@o] < [Target OTIF]
+			    )
+			VAR worstV = MAXX ( TOPN ( 1, vt, [@o], ASC ), 'Dim Vendor'[VendorName] )
+			VAR worstO = MINX ( vt, [@o] )
+			VAR pillS = "display:inline-block;flex:0 0 auto;border-radius:9px;padding:1px 8px;font-size:9.5px;font-weight:700;background:#E6F6F5;color:#0F766E"
+			VAR blk = "padding:4px 0 5px 10px;border-top:1px solid #EEF2F7;border-left:3px solid "
+			VAR rowA = "display:flex;justify-content:space-between;align-items:center;gap:8px"
+			VAR lbl = "font-size:9px;font-weight:600;letter-spacing:0.8px;color:#64748B"
+			VAR hl = "font-size:12px;font-weight:700;color:#14253D;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+			VAR dl = "font-size:10.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+			VAR salesB =
+			    "<div style='" & blk & "#E5484D'><div style='" & rowA & "'><span style='" & lbl & "'>SALES</span><span style='" & pillS & "'>"
+			    & IF ( ISBLANK ( firstMiss ), "Keep current plan", "Agree Q4 recovery plan" ) & "</span></div>"
+			    & "<div style='" & hl & "'>"
+			    & IF ( ISBLANK ( firstMiss ), "Ahead of plan every month so far", "₹" & FORMAT ( gapCr, "#,0.0" ) & " Cr behind plan since " & missName ) & "</div>"
+			    & "<div style='" & dl & "'>" & IF ( lagCats <> "", lagCats & " are furthest behind", "Every category is on plan" ) & "</div></div>"
+			VAR storeB =
+			    "<div style='" & blk & "#F59E0B'><div style='" & rowA & "'><span style='" & lbl & "'>STORES</span><span style='" & pillS & "'>Review space and range</span></div>"
+			    & "<div style='" & hl & "'>"
+			    & IF ( flagN > 0, flagN & " flagships among the 5 weakest stores", "Weakest store: " & lowName ) & "</div>"
+			    & "<div style='" & dl & "'>Lowest is " & lowName & " at ₹" & FORMAT ( lowQ, "#,0" ) & " per sq ft</div></div>"
+			VAR supplyB =
+			    "<div style='" & blk & "#2F80ED'><div style='" & rowA & "'><span style='" & lbl & "'>SUPPLY</span><span style='" & pillS & "'>"
+			    & IF ( worstV <> "", "Approve " & worstV & " review", "Keep monitoring" ) & "</span></div>"
+			    & "<div style='" & hl & "'>" & odTxt & " of orders overdue from suppliers</div>"
+			    & IF ( soN > 0, "<div style='" & dl & "'>" & soN & " products out of stock, waiting on late deliveries</div>", "" )
+			    & IF ( worstV <> "", "<div style='" & dl & "'>" & worstV & " delivered on time only " & FORMAT ( worstO, "0%" ) & " (target " & FORMAT ( [Target OTIF], "0%" ) & ")</div>", "" )
+			    & "</div>"
+			RETURN
+			"<div style='font-family:Segoe UI;box-sizing:border-box;width:100%;height:224px;padding:9px 14px 0;overflow:hidden'>"
+			& "<div style='font-size:15px;font-weight:600;color:#14253D'>Decisions needed</div>"
+			& "<div style='font-size:11px;color:#475569;margin:1px 0 5px'>Three calls for this month</div>"
+			& salesB & storeB & supplyB
+			& "</div>"
+		displayFolder: Display
+		lineageTag: 8d3f1b72-5e9a-4c06-a2d4-1f7e6b9c0a35
+
+	measure 'Footer HTML' = "<div style='font-family:Segoe UI;font-size:10px;color:#64748B;white-space:nowrap'>Synthetic data · as of " & FORMAT ( [As Of Date], "d mmm yyyy" ) & " · ₹ in Indian crore · financial year April to March</div>"
+		displayFolder: Display
+		lineageTag: 2e7a4c91-6b3d-4f58-9a0e-5c1d8b7f3a26
 
 	column Column
 		formatString: 0
